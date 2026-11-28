@@ -316,7 +316,7 @@
       if (r === 'off') return 0;
       var v = leadEvents(name, t, S);
       if (r === 'af' && !(ctx && ctx.pacer && ctx.pacer.captured)) { var f = 0.07 * E.fAmp; v += f * dot(norm([0.2, 0.5, 0.85]), L) * (Math.sin(t * 2 * Math.PI * 6.1) * 0.6 + Math.sin(t * 2 * Math.PI * 7.7 + 1) * 0.4 + Math.sin(t * 2 * Math.PI * 4.9 + 2) * 0.3); }
-      if (r === 'flutter') { var ph = (t * (E.atrialRate || 300) / 60) % 1, saw = ph < 0.75 ? 1 - ph / 0.75 * 1.4 : -0.4 + (ph - 0.75) / 0.25 * 1.4; v += 0.3 * saw * dot(norm([0.15, -0.9, 0.4]), L); }
+      if (r === 'flutter') { var ph = (t * (E.atrialRate || 300) / 60) % 1, saw = ph < 0.75 ? -0.4 + ph / 0.75 * 1.4 : 1 - (ph - 0.75) / 0.25 * 1.4; v += 0.3 * saw * dot(norm([0.15, -0.9, 0.4]), L); }
       if (r === 'vf') { var A = 0.5 * E.vfAmp * (0.6 + 0.4 * Math.sin(t * 1.3)); v += A * dot([Math.sin(t * 2 * Math.PI * 4.7), Math.sin(t * 2 * Math.PI * 5.9 + 1.3), Math.sin(t * 2 * Math.PI * 6.6 + 2.1)], L); }
       if (r === 'asystole') v += 0.02 * Math.sin(t * 1.7);
       v += 0.025 * Math.sin(t * 2 * Math.PI * 0.27) * dot([0.3, 0.6, 0.5], L);

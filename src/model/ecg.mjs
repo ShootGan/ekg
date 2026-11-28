@@ -101,7 +101,7 @@
         D = Math.max(E.qrs / 1000, Dn) + off; main = mainDir;
         if (E.wpw) c.push(G(0.03, 0.022, 0.3 * V, main), G(0.05, 0.02, 0.25 * V, main));
         if (E.tca) c.push(G(off + 0.86 * Dn, 0.09 * Dn, E.tca * V, [-0.85, -0.5, 0.15])); // delta: wolno narastająca preekscytacja bez wektora przegrody
-        c.push(G(off + 0.13 * Dn, 0.075 * Dn, (E.wpw || E.qWave === 'anteroseptal' || E.qWave === 'anterior' ? 0 : 0.3) * V, [-0.6, -0.1, 0.78]), G(off + 0.46 * Dn, 0.155 * Dn, 1.25 * V * lvh, main), G(off + 0.7 * Dn, 0.14 * Dn, 0.3 * V, [-0.35, -0.55, -0.75]));
+        c.push(G(off + 0.2 * Dn, 0.1 * Dn, (E.wpw || E.qWave === 'anteroseptal' || E.qWave === 'anterior' ? 0 : 0.35) * V, [-0.6, -0.1, 0.78]), G(off + 0.46 * Dn, 0.155 * Dn, 1.25 * V * lvh, main), G(off + 0.7 * Dn, 0.14 * Dn, 0.3 * V, [-0.35, -0.55, -0.75]));
         if (E.s1q3t3) { var sk = E.s1q3t3 === true ? 1 : E.s1q3t3; // s1q3t3: true albo 0–1 (subtelny); wczesny wektor w górę-lewo = q w III, późny w prawo = S w I
           c.push(G(off + 0.13 * Dn, 0.08 * Dn, 0.5 * V * sk, [0.6, -0.65, 0.45]), G(off + 0.88 * Dn, 0.1 * Dn, 0.4 * V * sk, [-0.85, -0.25, 0.25])); } // ostre przeciążenie PK: wczesny wektor w górę-lewo = r w I, q w III
         if (E.rvh) c.push(G(off + 0.22 * Dn, 0.1 * Dn, 0.3 * V, [0.8, 0.3, 0.1])); // wczesne r w V5–V6 (rS zamiast QS)
@@ -109,7 +109,7 @@
         if (E.bbb === 'R') c.push(G(off + Dn + 0.03, 0.022, 0.6 * V, [-0.75, 0.05, 0.65]));
         if (E.bbb === 'iR') c.push(G(off + Dn - 0.005, 0.014, 0.4 * V, [-0.75, 0.05, 0.65])); // niepełny RBBB: małe r' w V1, QRS <120 ms
         if (E.jAmp) c.push(G(D * 0.96, 0.016, E.jAmp, main));
-        if (E.er) c.push(G(off + 0.8 * Dn, 0.008, E.er * 2.2, [0.55, 0.45, 0.7]), G(off + 0.97 * Dn, 0.012, E.er * 0.9, [0.55, 0.45, 0.7])); // wczesna repolaryzacja: drobne zazębienie na zejściu R (punkt J), najlepiej w V3–V5
+        if (E.er) c.push(G(off + 0.78 * Dn, 0.009, E.er * 2.4, [0.8, 0.45, 0.3]), G(off + 0.97 * Dn, 0.012, E.er * 0.7, [0.8, 0.45, 0.3])); // wczesna repolaryzacja: drobne zazębienie na zejściu R (punkt J), najlepiej w V3–V5
       }
       return { c: c, D: D, main: main };
     }

@@ -479,7 +479,9 @@ export function quizCech(g: GenerateResult, seed: number, min = 5): CechaQ[] {
   const bliskie = [...new Set([...shuffle(pierwsze, rnd), ...shuffle([...new Set(prawdziwe.flatMap((c) => MYLI[c.id] ?? []))].filter(ok), rnd)])];
   for (const id of bliskie) if (wybrane.length < ileFalsz) wybrane.push(id);
   if (wybrane.length < ileFalsz) {
-    const reszta = shuffle(CECHY.map((c) => c.id).filter((id) => ok(id) && !wybrane.includes(id)), rnd);
+    const grupy = new Set(prawdziwe.filter((c) => !NORMALNE.has(c.id)).map((c) => c.grupa));
+    const wolne = shuffle(CECHY.map((c) => c.id).filter((id) => ok(id) && !wybrane.includes(id)), rnd);
+    const reszta = [...wolne.filter((id) => grupy.has(BY.get(id)!.grupa)), ...wolne.filter((id) => !grupy.has(BY.get(id)!.grupa))];
     wybrane.push(...reszta.slice(0, ileFalsz - wybrane.length));
   }
 

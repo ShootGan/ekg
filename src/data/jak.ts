@@ -122,6 +122,7 @@ export function nieTu(id: string, g: GenerateResult): string {
   const jest = new Set(cechyZapisu(g).jest.map((c) => c.id));
   const kryt = JAK[id] ? ' Kryterium: ' + JAK[id] : '';
   const zrodlo = SZEROKI.filter((x) => jest.has(x)).map((x) => NAZWA[x]);
+  if (id === 'sa' && (jest.has('asystolia') || jest.has('av3')) && K.ha) return `Załamki P idą miarowo, ok. ${K.ha}/min, bez przerw – węzeł zatokowy działa. Brakuje tylko QRS, czyli pobudzenie nie dochodzi do komór.`;
   if (['szerQRS', 'LBBB', 'RBBB', 'vt'].includes(id) && qrs != null) {
     if (qrs < 120) return `QRS trwa tu ${qrs} ms, a do tego potrzeba co najmniej 120 ms.`;
     if (id !== 'szerQRS') {

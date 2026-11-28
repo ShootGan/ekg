@@ -3,6 +3,7 @@ import { useHashRoute } from '../lib/hash';
 import { randomSeed } from '../lib/generate';
 import { readAll } from '../lib/historia';
 import { PRZYPADKI } from '../data/przypadki';
+import { wczytaj } from '../lib/przeglad';
 
 type Poziom = 1 | 2 | 3 | null;
 
@@ -26,14 +27,14 @@ const DZIALY: [string, string][] = [
 
 const KEY = 'ekg-quiz-menu';
 
-function zapamietane(): { p: Poziom; kat: string | null } {
+function zapamietane(): { p: Poziom; kat: string | null; tryb: 'seria' | 'wszystkie' } {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || '{}');
     const p = v.p === 1 || v.p === 2 || v.p === 3 ? v.p : null;
     const kat = typeof v.kat === 'string' && DZIALY.some(([k]) => k === v.kat) ? v.kat : null;
-    return { p, kat };
+    return { p, kat, tryb: v.tryb === 'wszystkie' ? 'wszystkie' : 'seria' };
   } catch {
-    return { p: null, kat: null };
+    return { p: null, kat: null, tryb: 'seria' };
   }
 }
 
@@ -42,6 +43,7 @@ export function MenuPage() {
   const [start] = useState(zapamietane);
   const [poziom, setPoziom] = useState<Poziom>(start.p);
   const [kat, setKat] = useState<string | null>(start.kat);
+  const [tryb, setTryb] = useState<'seria' | 'wszystkie'>(start.tryb);
 
   const pula = PRZYPADKI.filter((x) => (!poziom || x.poziom === poziom) && (!kat || x.kat === kat)).length;
   const ile = (p: Poziom) => PRZYPADKI.filter((x) => (!p || x.poziom === p) && (!kat || x.kat === kat)).length;
@@ -50,15 +52,20 @@ export function MenuPage() {
   const ostatnie = historia.slice(-20);
   const srednia = ostatnie.length ? Math.round(ostatnie.reduce((a, e) => a + e.wynik, 0) / ostatnie.length) : null;
 
-  const go = () => {
+  const zapis = tryb === 'wszystkie' ? wczytaj(poziom, kat) : null;
+  const wToku = !!zapis && zapis.i > 0 && zapis.i < zapis.order.length;
+
+  const go = (odNowa = false) => {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ p: poziom, kat }));
+      localStorage.setItem(KEY, JSON.stringify({ p: poziom, kat, tryb }));
     } catch {
       /* bez zapamiętania */
     }
     const q = new URLSearchParams({ seed: String(randomSeed()) });
     if (poziom) q.set('poziom', String(poziom));
     if (kat) q.set('kat', kat);
+    if (tryb === 'wszystkie') q.set('tryb', 'wszystkie');
+    if (odNowa) q.set('od', 'nowa');
     navigate('/quiz?' + q.toString());
   };
 
@@ -108,11 +115,34 @@ export function MenuPage() {
           </div>
         </div>
 
+        <div className="train-row">
+          <div className="train-label">Tryb</div>
+          <div className="train-chips">
+            <button type="button" className={tryb === 'seria' ? 'on' : undefined} onClick={() => setTryb('seria')}>
+              Seria 10 losowych
+            </button>
+            <button type="button" className={tryb === 'wszystkie' ? 'on' : undefined} onClick={() => setTryb('wszystkie')}>
+              Wszystkie po kolei
+            </button>
+          </div>
+        </div>
+
         <div className="train-go">
-          <button type="button" className="btn-primary" onClick={go} disabled={!pula}>
-            Start
+          <button type="button" className="btn-primary" onClick={() => go()} disabled={!pula}>
+            {wToku && zapis ? `Kontynuuj (${zapis.i}/${zapis.order.length})` : 'Start'}
           </button>
-          <span className="muted">{pula ? 'Seria 10 zapisów z ' + pula + ' w puli' : 'Brak zapisów dla tych filtrów'}</span>
+          {wToku ? (
+            <button type="button" className="mini" onClick={() => go(true)}>
+              Od nowa
+            </button>
+          ) : null}
+          <span className="muted">
+            {!pula
+              ? 'Brak zapisów dla tych filtrów'
+              : tryb === 'wszystkie'
+                ? `Każdy z ${pula} przypadków raz, w losowej kolejności. Postęp zapisuje się w przeglądarce.`
+                : 'Seria 10 zapisów z ' + pula + ' w puli'}
+          </span>
         </div>
       </div>
     </div>

@@ -6,12 +6,15 @@ import { saveEntry } from '../lib/historia';
 import { diagnosticMarks, kryterium, marksFor, type Kryterium } from '../lib/kryteria';
 import { PRZYPADKI } from '../data/przypadki';
 import { Omowienie, pokazNaWydruku, type KrokOmowienia } from './Omowienie';
+import { nowy, wczytaj, zapisz, type Przeglad } from '../lib/przeglad';
 
 export interface QuizProps {
   seed: number;
   poziom?: 1 | 2 | 3;
   kat?: string;
   id?: string;
+  wszystkie?: boolean;
+  odNowa?: boolean;
 }
 
 interface Round {
@@ -48,8 +51,9 @@ function makeRound(seed: number, poziom?: 1 | 2 | 3, kat?: string, exclude: stri
   return { seed, gen, items: quizCech(gen, seed) };
 }
 
-function syncUrl(seed: number, poziom?: 1 | 2 | 3, kat?: string) {
+function syncUrl(seed: number, poziom?: 1 | 2 | 3, kat?: string, wszystkie?: boolean) {
   const q = new URLSearchParams({ seed: String(seed) });
+  if (wszystkie) q.set('tryb', 'wszystkie');
   if (poziom) q.set('poziom', String(poziom));
   if (kat) q.set('kat', kat);
   try {
@@ -65,7 +69,8 @@ type Focus = { kind: 'k'; i: number } | { kind: 'c'; id: string };
 const same = (a: Focus | null, b: Focus | null) =>
   !!a && !!b && a.kind === b.kind && (a.kind === 'k' ? a.i === (b as { i: number }).i : a.id === (b as { id: string }).id);
 
-export function Quiz({ seed, poziom, kat, id }: QuizProps) {
+export function Quiz({ seed, poziom, kat, id, wszystkie, odNowa }: QuizProps) {
+  const [prz, setPrz] = useState<Przeglad | null>(null);
   const [round, setRound] = useState<Round | null>(null);
   const [sel, setSel] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
@@ -93,13 +98,34 @@ export function Quiz({ seed, poziom, kat, id }: QuizProps) {
   };
 
   useEffect(() => {
+    if (wszystkie) {
+      let p = odNowa ? null : wczytaj(poziom, kat);
+      if (!p || p.i >= p.order.length) p = nowy(seed, poziom, kat);
+      setPrz(p);
+      if (odNowa) syncUrl(seed, poziom, kat, true);
+      if (p.order.length) setRound(makeRound(seed, undefined, undefined, [], p.order[p.i]));
+      reset();
+      return;
+    }
     const r = makeRound(seed, poziom, kat, [], id);
     setRound(r);
     setSeen([r.gen.key.id]);
     reset();
-  }, [seed, poziom, kat, id]);
+  }, [seed, poziom, kat, id, wszystkie, odNowa]);
+
+  const koniecPrz = !!prz && prz.i >= prz.order.length;
 
   const next = useCallback(() => {
+    if (wszystkie && prz) {
+      const s = randomSeed();
+      const p = prz.i >= prz.order.length ? nowy(s, poziom, kat) : prz;
+      setPrz(p);
+      if (p.i < p.order.length) setRound(makeRound(s, undefined, undefined, [], p.order[p.i]));
+      reset();
+      syncUrl(s, poziom, kat, true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const nowa = done >= SERIA;
     const nr = nowa ? seria + 1 : seria;
     if (nowa) {
@@ -118,7 +144,7 @@ export function Quiz({ seed, poziom, kat, id }: QuizProps) {
     reset();
     syncUrl(s, poziom, kat);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [done, retry, seria, poziom, kat, seen]);
+  }, [done, retry, seria, poziom, kat, seen, wszystkie, prz]);
 
   const toggle = useCallback(
     (cid: string) => {
@@ -147,7 +173,12 @@ export function Quiz({ seed, poziom, kat, id }: QuizProps) {
       });
     } else {
       setStreak(0);
-      setRetry((q) => (q.some((x) => x.id === caseId) ? q : [...q, { id: caseId, due: seria + 1 }]));
+      if (!wszystkie) setRetry((q) => (q.some((x) => x.id === caseId) ? q : [...q, { id: caseId, due: seria + 1 }]));
+    }
+    if (wszystkie && prz && prz.order[prz.i] === caseId) {
+      const p = { ...prz, i: prz.i + 1, ok: prz.ok + (perfect ? 1 : 0), bledy: perfect ? prz.bledy : [...prz.bledy, caseId] };
+      zapisz(p);
+      setPrz(p);
     }
     const missed = items.filter((c) => c.jest && !sel.includes(c.id)).map((c) => c.t);
     const extra = items.filter((c) => !c.jest && sel.includes(c.id)).map((c) => c.t);
@@ -162,7 +193,7 @@ export function Quiz({ seed, poziom, kat, id }: QuizProps) {
       tryb: 'quiz',
     });
     window.setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
-  }, [round, checked, sel, seria]);
+  }, [round, checked, sel, seria, wszystkie, prz]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -255,7 +286,7 @@ export function Quiz({ seed, poziom, kat, id }: QuizProps) {
   if (!round) return <div className="card">Ładowanie…</div>;
 
   const { EX, key } = round.gen;
-  const endOfSeries = done >= SERIA;
+  const endOfSeries = !wszystkie && done >= SERIA;
   const good = round.items.filter((c) => c.jest === sel.includes(c.id)).length;
   const perfect = good === round.items.length;
 
@@ -277,12 +308,25 @@ export function Quiz({ seed, poziom, kat, id }: QuizProps) {
       <div className="quiz-head">
         <h2>Quiz: co jest na tym EKG?</h2>
         <span className="stat-row">
-          <span className="stat">
-            <b>{Math.min(done, SERIA)}</b>/{SERIA}
-          </span>
-          <span className="stat">
-            bezbłędnych <b>{right}</b>
-          </span>
+          {prz ? (
+            <span className="stat">
+              przypadek <b>{Math.min(prz.i + (checked ? 0 : 1), prz.order.length)}</b>/{prz.order.length}
+            </span>
+          ) : (
+            <span className="stat">
+              <b>{Math.min(done, SERIA)}</b>/{SERIA}
+            </span>
+          )}
+          {prz ? (
+            <span className="stat">
+              bezbłędnych <b>{prz.ok}</b>
+            </span>
+          ) : null}
+          {prz ? null : (
+            <span className="stat">
+              bezbłędnych <b>{right}</b>
+            </span>
+          )}
           <span className="stat">
             seria <b>{streak}</b>
           </span>
@@ -306,7 +350,7 @@ export function Quiz({ seed, poziom, kat, id }: QuizProps) {
           </a>
           {checked ? (
             <button type="button" className="accent mini" onClick={next}>
-              {endOfSeries ? 'Nowa seria →' : 'Następne EKG →'}
+              {endOfSeries ? 'Nowa seria →' : koniecPrz ? 'Jeszcze raz od początku →' : 'Następne EKG →'}
             </button>
           ) : null}
         </div>
@@ -464,6 +508,13 @@ export function Quiz({ seed, poziom, kat, id }: QuizProps) {
                   </button>
                 ) : null}
 
+                {koniecPrz && prz ? (
+                  <div className="note" style={{ marginBottom: 12 }}>
+                    <b>Przerobione wszystkie {prz.order.length} przypadki:</b> {prz.ok} bezbłędnie
+                    {prz.bledy.length ? `, z błędami ${prz.bledy.length}.` : '.'}
+                  </div>
+                ) : null}
+
                 {endOfSeries ? (
                   <div className="note" style={{ marginBottom: 12 }}>
                     <b>Koniec serii:</b> {right} / {SERIA} bezbłędnych, średnio {solved}% poprawnych odpowiedzi, najdłuższa
@@ -472,7 +523,7 @@ export function Quiz({ seed, poziom, kat, id }: QuizProps) {
                 ) : null}
 
                 <button type="button" className="accent" onClick={next}>
-                  {endOfSeries ? 'Nowa seria →' : 'Następne EKG →'}
+                  {endOfSeries ? 'Nowa seria →' : koniecPrz ? 'Jeszcze raz od początku →' : 'Następne EKG →'}
                 </button>
               </div>
             ) : null}

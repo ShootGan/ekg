@@ -13,5 +13,7 @@ export function QuizPage() {
   const kat = katRaw && PRZYPADKI.some((p) => p.kat === katRaw) ? katRaw : undefined;
   const idRaw = params.get('id');
   const id = idRaw && PRZYPADKI.some((p) => p.id === idRaw) ? idRaw : undefined;
-  return <Quiz seed={seed} poziom={poziom} kat={kat} id={id} />;
+  const wszystkie = params.get('tryb') === 'wszystkie';
+  const od = params.get('od') === 'nowa';
+  return <Quiz seed={seed} poziom={poziom} kat={kat} id={id} wszystkie={wszystkie} odNowa={od} />;
 }

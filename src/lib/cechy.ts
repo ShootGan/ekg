@@ -27,6 +27,10 @@ const KATALOG: [string, string, string, string[]][] = [
   ['vt', 'rytm', 'Częstoskurcz komorowy', ['QRS', 'mono']],
   ['tdp', 'rytm', 'Torsade de pointes', ['tdp', 'QRS']],
   ['vf', 'rytm', 'Migotanie komór', ['rytm']],
+  ['vfDrobne', 'rytm', 'Drobnofalowe migotanie komór (łatwo pomylić z asystolią)', ['rytm']],
+  ['aivr', 'rytm', 'Przyspieszony rytm komorowy (AIVR, 50–110/min)', ['QRS', 'rytm']],
+  ['afWpw', 'rytm', 'Migotanie przedsionków z preekscytacją (szybko, szeroko, niemiarowo)', ['rytm', 'QRS']],
+  ['artefakt', 'rytm', 'Artefakt udający arytmię (własne QRS widoczne w zakłóceniach)', ['art']],
   ['stymV', 'rytm', 'Rytm stymulowany komorowo (iglica przed szerokim QRS)', ['spike', 'QRS']],
   ['stymDDD', 'rytm', 'Stymulacja komór wyzwalana załamkiem P (DDD)', ['spike', 'P']],
   ['brakWych', 'rytm', 'Brak przechwycenia (iglica bez QRS)', ['spike', 'pauza']],
@@ -36,6 +40,9 @@ const KATALOG: [string, string, string, string[]][] = [
   ['bradykardia', 'czest', 'Bradykardia (<60/min)', ['czest']],
   ['tachykardia', 'czest', 'Tachykardia (>100/min)', ['czest']],
   ['pvc', 'dod', 'Przedwczesne pobudzenia komorowe', ['pvc']],
+  ['bigem', 'dod', 'Bigeminia komorowa (co drugie pobudzenie to PVC)', ['pvc', 'rytm']],
+  ['trigem', 'dod', 'Trigeminia komorowa (co trzecie pobudzenie to PVC)', ['pvc', 'rytm']],
+  ['paryPvc', 'dod', 'Pary pobudzeń komorowych', ['pvc', 'rytm']],
   ['pac', 'dod', 'Przedwczesne pobudzenia nadkomorowe', ['pac']],
   ['sa', 'sa', 'Pauzy zatokowe (blok SA / zahamowanie zatokowe)', ['pauza', 'pp']],
   ['prNorm', 'av', 'PR prawidłowy (120–200 ms)', ['PR']],
@@ -65,6 +72,8 @@ const KATALOG: [string, string, string, string[]][] = [
   ['niski', 'morf', 'Niski woltaż QRS', ['niski']],
   ['alternans', 'morf', 'Naprzemienność elektryczna', ['alternans']],
   ['q', 'morf', 'Patologiczne załamki Q / zespoły QS', ['Q']],
+  ['tca', 'morf', 'Wysokie końcowe R w aVR z szerokim QRS (zatrucie TCA)', ['Rwys', 'QRS']],
+  ['sinusoida', 'morf', 'Obraz sinusoidy – QRS zlany z T (skrajna hiperkaliemia)', ['QRS', 'T']],
   ['s1q3t3', 'morf', 'Obraz S1Q3T3', ['s1q3t3']],
   ['fJ', 'st', 'Fale J (Osborna)', ['J']],
   ['deWinter', 'st', 'Załamki T de Wintera (obniżony J, wysokie T)', ['ST', 'T']],
@@ -97,18 +106,18 @@ const MYLI: Record<string, string[]> = {
   norma: ['niemiarSin', 'osL', 'av1', 'iRBBB', 'tNeg', 'pac', 'bradykardia'],
   zatokowy: ['wezlowy', 'af', 'flutter'],
   niemiarSin: ['af', 'pac', 'sa', 'wenck'],
-  af: ['zatokowy', 'flutter', 'pac', 'niemiarSin', 'wezlowy'],
+  af: ['zatokowy', 'flutter', 'pac', 'niemiarSin', 'wezlowy', 'afWpw', 'artefakt'],
   flutter: ['af', 'zatokowy', 'svt', '21'],
   wezlowy: ['zatokowy', 'av3', 'svt', 'pPlaskie'],
-  svt: ['flutter', 'zatokowy', 'af', 'wezlowy', 'vt'],
-  vt: ['svt', 'LBBB', 'szerQRS', 'tdp', 'af'],
+  svt: ['vt', 'flutter', 'zatokowy', 'af', 'wezlowy'],
+  vt: ['svt', 'LBBB', 'szerQRS', 'tdp', 'af', 'aivr', 'afWpw', 'artefakt', 'sinusoida'],
   tdp: ['vt', 'vf', 'af', 'qtDl'],
   vf: ['tdp', 'vt', 'asystolia', 'af'],
-  asystolia: ['av3', 'vf', 'bradykardia', 'sa'],
+  asystolia: ['av3', 'vf', 'bradykardia', 'sa', 'vfDrobne'],
   czestNorm: ['bradykardia', 'tachykardia'],
   bradykardia: ['sa', 'av1', '21', 'wezlowy', 'czestNorm'],
   tachykardia: ['svt', 'flutter', 'af', 'pac', 'czestNorm'],
-  pvc: ['pac', 'LBBB', 'vt', 'niemiarSin', 'brakDet'],
+  pvc: ['pac', 'LBBB', 'vt', 'niemiarSin', 'brakDet', 'bigem', 'paryPvc'],
   pac: ['pvc', 'af', 'niemiarSin', 'sa'],
   sa: ['wenck', 'mob2', '21', 'pac', 'niemiarSin'],
   prNorm: ['av1', 'WPW'],
@@ -142,6 +151,15 @@ const MYLI: Record<string, string[]> = {
   helmet: ['stUp', 'perikard', 'fJ'],
   wczRepol: ['stUp', 'perikard', 'fJ', 'hiper'],
   stymV: ['LBBB', 'vt', 'szerQRS'],
+  bigem: ['trigem', 'pac', 'paryPvc'],
+  trigem: ['bigem', 'pac', 'paryPvc'],
+  paryPvc: ['vt', 'bigem', 'trigem'],
+  aivr: ['vt', 'av3', 'wezlowy'],
+  afWpw: ['vt', 'af', 'svt'],
+  tca: ['RBBB', 'WPW', 'LBBB'],
+  artefakt: ['vt', 'af', 'vf'],
+  vfDrobne: ['asystolia', 'af'],
+  sinusoida: ['vt', 'szpicz', 'aivr'],
   stymDDD: ['stymV', 'av3', 'LBBB'],
   brakWych: ['av3', 'sa', 'mob2'],
   brakDet: ['pvc', 'brakWych', 'stymV'],
@@ -320,6 +338,29 @@ export function cechyZapisu(g: GenerateResult): CechyZapisu {
     jest.delete(x);
     niepewne.add(x);
   });
+  if (e.pvcPat) add(e.pvcPat === 'bigeminia' ? 'bigem' : e.pvcPat === 'trigeminia' ? 'trigem' : 'paryPvc');
+  if (e.aivr) {
+    add('aivr');
+    zdejmij(['vt', 'tachykardia', 'bradykardia', 'czestNorm']);
+  }
+  if (e.rhythm === 'af' && e.wpw) {
+    add('afWpw');
+    zdejmij(['WPW', 'LBBB', 'RBBB', 'IVCD', 'osL', 'osP', 'osPosr', 'q', 'stUp', 'stDn', 'tNeg']);
+  }
+  if (e.tca) {
+    add('tca', ['aVR']);
+    zdejmij(['RBBB', 'LBBB', 'osP', 'osPosr', 'tNeg', 'stDn']);
+  }
+  if (e.burst) {
+    add('artefakt');
+    zdejmij(['vt', 'vf', 'af', 'tdp', 'tachykardia']);
+  }
+  if (e.rhythm === 'vf' && Number(e.vfAmp ?? 1) < 0.5) add('vfDrobne');
+  else if (e.rhythm === 'vf') niepewne.add('vfDrobne');
+  if (e.sinusoida) {
+    add('sinusoida');
+    zdejmij(['vt', 'szpicz', 'LBBB', 'RBBB', 'IVCD', 'zatokowy', 'wezlowy', 'pPlaskie', 'stUp', 'stDn', 'tNeg', 'osL', 'osP', 'osPosr', 'av1', 'prNorm', 'qtDl']);
+  }
   if (e.pm) {
     const stym = K.rytm[0] === 'stym';
     if (stym || e.pmFail === 'capture') add('stymV');
@@ -389,6 +430,10 @@ export function cechyZapisu(g: GenerateResult): CechyZapisu {
     else niepewne.add('osPosr');
   } else if (os == null || wide) niepewne.add('osPosr');
 
+  if (e.sinusoida || jest.has('afWpw')) {
+    jest.delete('osPosr');
+    niepewne.add('osPosr');
+  }
   const patol = [...jest.keys()].filter((x) => !NORMALNE.has(x));
   if (!patol.length) add('norma');
   else if (patol.every((x) => x === 'niemiarSin')) {

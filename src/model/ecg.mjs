@@ -99,7 +99,8 @@
       } else {
         var Dn = (E.bbb ? Math.min(E.qrs, 110) : E.qrs) / 1000, lvh = E.lvh ? 1.9 : 1, off = E.wpw ? 0.035 : 0;
         D = Math.max(E.qrs / 1000, Dn) + off; main = mainDir;
-        if (E.wpw) c.push(G(0.03, 0.022, 0.3 * V, main), G(0.05, 0.02, 0.25 * V, main)); // delta: wolno narastająca preekscytacja bez wektora przegrody
+        if (E.wpw) c.push(G(0.03, 0.022, 0.3 * V, main), G(0.05, 0.02, 0.25 * V, main));
+        if (E.tca) c.push(G(off + 0.86 * Dn, 0.09 * Dn, E.tca * V, [-0.85, -0.5, 0.15])); // delta: wolno narastająca preekscytacja bez wektora przegrody
         c.push(G(off + 0.13 * Dn, 0.075 * Dn, (E.wpw ? 0 : 0.3) * V, [-0.6, 0.2, 0.78]), G(off + 0.46 * Dn, 0.155 * Dn, 1.25 * V * lvh, main), G(off + 0.7 * Dn, 0.14 * Dn, 0.3 * V, [-0.35, -0.55, -0.75]));
         if (E.s1q3t3) { var sk = E.s1q3t3 === true ? 1 : E.s1q3t3; // s1q3t3: true albo 0–1 (subtelny); wczesny wektor w górę-lewo = q w III, późny w prawo = S w I
           c.push(G(off + 0.13 * Dn, 0.08 * Dn, 0.5 * V * sk, [0.6, -0.65, 0.45]), G(off + 0.88 * Dn, 0.1 * Dn, 0.4 * V * sk, [-0.85, -0.25, 0.25])); } // ostre przeciążenie PK: wczesny wektor w górę-lewo = r w I, q w III
@@ -122,6 +123,12 @@
     }
     function morph(kind, rr) {
       var key = kind + '|' + Math.round(rr * 25); if (cache[key]) return cache[key];
+      if (E.sinusoida && (kind === 'n' || kind === 'e')) { // skrajna hiperkaliemia: QRS i T zlane w ciągłą falę
+        var P2 = rr / 2, sw = P2 * 0.2, V2 = E.voltage, cs = [G(P2 * 0.25, sw, 0.9 * V2, mainDir), G(P2 * 0.75, sw, -0.85 * V2, mainDir), G(P2 * 1.25, sw, 0.6 * V2, mainDir), G(P2 * 1.75, sw, -0.4 * V2, mainDir)];
+        cs[0].q = cs[1].q = 1;
+        cache[key] = { c: cs, D: Math.min(0.26, P2 * 0.95), main: mainDir, qt: rr * 0.85, tp: rr * 0.85 - 0.075, rOff: P2 * 0.25, P: {}, L: {} };
+        return cache[key];
+      }
       var q = qrsComps(kind), D = q.D; q.c.forEach(function (o) { o.q = 1; });
       var c = q.c.slice(), qt = Math.max(qtFor(rr), D + 0.16), tp = qt - 0.075, td = tDir(kind, q);
       var sec = (kind !== 'n' && kind !== 'e') || E.bbb === 'L', ta = (sec ? 0.5 : 0.33) * E.tAmp, sd = E.hipoCa ? 0.046 : 0.046 * Math.sqrt(qt / 0.4);
@@ -183,6 +190,14 @@
     }
     function pushV(S, t, k, R) {
       var rr = S.lastV != null ? clamp(t - S.lastV, 0.25, 4) : 60 / Math.max(20, E.hr || 60);
+      if (E.pvcPat && k === 'n' && S.lastV != null) { // stałe wzorce: bigeminia, trigeminia, pary
+        var RR = 60 / Math.max(30, E.hr), pn = S.pk = (S.pk || 0) + 1, pv = 0;
+        if (E.pvcPat === 'bigeminia') pv = pn % 2 === 0 ? 0.55 : 0;
+        else if (E.pvcPat === 'trigeminia') pv = pn % 3 === 0 ? 0.55 : 0;
+        else if (E.pvcPat === 'pary') pv = pn % 5 === 3 ? 0.55 : pn % 5 === 4 ? 0.42 : 0;
+        if (pv) { var tp2 = S.lastV + pv * RR; S.ev.push({ t: tp2, k: 'v', rr: pv * RR, ph: S.ev.length }); S.lastV = tp2; return; }
+        S.ev.push({ t: t, k: k, rr: rr, ph: S.ev.length }); S.lastV = t; return;
+      }
       if (E.pvc && k === 'n' && S.lastV != null && R() < E.pvc && rr > 0.5) { // PVC w miejsce pobudzenia, pauza wyrównawcza
         var tv = S.lastV + 0.55 * rr; S.ev.push({ t: tv, k: 'v', rr: 0.55 * rr }); S.lastV = tv; return;
       }
@@ -273,7 +288,7 @@
       var v = 0, i, d, L = LT[name] || LT.II, li = NAMES.indexOf(name), vary = !!(E.beatVar || E.alternans);
       for (i = S.atr.length - 1; i >= 0; i--) { d = t - S.atr[i].t; if (d < -0.05) continue; if (d > 0.6) break; v += evalComps(pMorph(S.atr[i].k).c, d, name); }
       for (i = S.ev.length - 1; i >= 0; i--) {
-        var e = S.ev[i]; d = t - e.t; if (d < -0.12) continue; if (d > 1.1) break;
+        var e = S.ev[i]; d = t - e.t; if (d < -0.12) continue; if (d > 1.6) break;
         var m = morph(e.k, e.rr || 0.8);
         if (e.k === 'tdp') { var rot = Math.cos(e.ph * 0.55); v += evalComps(m.c, d, name) * (0.35 + 0.65 * Math.abs(rot)) * (rot < 0 ? -1 : 1); }
         else v += evalComps(m.c, d, name, vary && e.k !== 'vt' ? beatK(e, li) : undefined);
@@ -292,6 +307,7 @@
       if (E.emg) v += E.emg * (limb ? 1 : 0.4) * (0.7 + 0.3 * Math.sin(TAU * 0.31 * t + li * 2)) * (0.6 * vn(t * 70, s) + 0.5 * vn(t * 37 + 11, s + 20) + 0.15 * Math.sin(TAU * (23 + li * 1.7) * t + li));
       if (E.tremor) v += E.tremor * (limb ? 1 : 0.45) * (0.6 + 0.4 * Math.sin(TAU * 0.4 * t + li)) * (0.6 * Math.sin(TAU * 4.9 * t + li * 1.1) + 0.5 * Math.sin(TAU * 5.8 * t + li * 2 + 1) + 0.25 * Math.sin(TAU * 4.1 * t + li * 0.4));
       if (E.hum) v += E.hum * (limb ? 1 : 0.8) * Math.sin(TAU * 50 * t + li * 0.7);
+      if (E.burst) { var be = sig((t - 0.3) / 0.08) * (1 - sig((t - 4.8) / 0.08)); if (be > 0.01) v += E.burst * be * (limb ? (name === 'I' || name === 'aVL' ? 0.35 : 1) : 0.12) * (0.75 * Math.sin(TAU * 4.6 * t + li * 0.3) + 0.35 * Math.sin(TAU * 9.2 * t + 1 + li * 0.2) + 0.15 * vn(t * 40, s + 70)); }
       if (isBad(name)) v = 0.08 * v + 0.05 * vn(t * 95, s + 40) + 0.025 * vn(t * 33, s + 50) + 0.18 * Math.sin(TAU * 0.13 * t + li) * (hsh(Math.floor(t * 0.7), s) > 0.45 ? 1 : 0.3) + (hsh(Math.floor(t * 3), s + 9) > 0.86 ? 0.35 * vn(t * 40, s + 60) : 0);
       return v;
     }

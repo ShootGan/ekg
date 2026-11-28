@@ -28,7 +28,7 @@ export const KROKI: Krok[] = [
 
 export const CECHY_KROKU: Cecha[][] = KROKI.map((k) => CECHY.filter((c) => k.grupy.includes(c.grupa)));
 
-export const KRYTYCZNE = new Set(['stUp', 'av3', 'mob2', '21', 'vt', 'tdp', 'vf', 'asystolia', 'WPW', 'brugada', 'szpicz', 'hiper', 'qtDl', 'alternans', 'deWinter', 'sgarbossa', 'tDwuf', 'brakWych', 'brakDet']);
+export const KRYTYCZNE = new Set(['stUp', 'av3', 'mob2', '21', 'vt', 'tdp', 'vf', 'asystolia', 'WPW', 'brugada', 'szpicz', 'hiper', 'qtDl', 'alternans', 'deWinter', 'sgarbossa', 'tDwuf', 'brakWych', 'brakDet', 'afWpw', 'tca', 'sinusoida', 'paryPvc']);
 
 export type Post = 'nzk' | 'pci' | 'elektro' | 'sor' | 'brak';
 
@@ -46,6 +46,10 @@ export function oczekiwanePost(ids: Set<string>, kat: string): Post[] {
   if (ids.has('deWinter') || ids.has('sgarbossa')) return ['pci'];
   if (ids.has('tDwuf')) return ['pci', 'sor'];
   if (ids.has('stUp') && !ids.has('perikard') && !ids.has('brugada') && !ids.has('wczRepol')) return ['pci'];
+  if (ids.has('afWpw')) return ['elektro'];
+  if (ids.has('sinusoida')) return ['elektro', 'sor'];
+  if (ids.has('aivr') || ids.has('artefakt')) return ['brak', 'sor'];
+  if (ids.has('tca')) return ['sor', 'elektro'];
   if (ids.has('vt') || ids.has('tdp')) return ['elektro'];
   if (ids.has('brakWych')) return ['elektro', 'sor'];
   if (ids.has('zamianaRL') || ids.has('dekstro')) return ['brak', 'sor'];

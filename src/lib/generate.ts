@@ -232,7 +232,7 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
       P: { req: [], ok: [] }, sa: [], av: [], iv: { req: [], ok: [] },
       pr: null, qrs: null, qt: null, qtc: null, qtK: [], morf: { req: [], ok: [] }, stF: { req: [], ok: [] }, T: { req: [], ok: [] },
     };
-    K.rytm = paced ? ['stym'] : r === 'asystole' ? (e.atrialRate ? ['zatrzymanie'] : ['asystolia']) : sinus ? ['zatokowy'] : [RYTMK[r] || r];
+    K.rytm = e.aivr ? ['aivr'] : paced ? ['stym'] : r === 'asystole' ? (e.atrialRate ? ['zatrzymanie'] : ['asystolia']) : sinus ? ['zatokowy'] : [RYTMK[r] || r];
     if (r === 'tdp') K.rytm.push('vt');
     const drops = ['wenckebach', 'mobitz2'].includes(String(e.av ?? '')) || !!e.sa;
     const pvcIn = S.ev.some((v) => v.k === 'v' && v.t > 0.5 && v.t < 9.3);
@@ -409,6 +409,7 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
       if (c3 && (r === 'af' || r === 'tdp' || e.pvc || e.pac || e.sa || (e.sinArr || 0) >= 0.08))
         add('rytm', 'pasek', b.t, c3.t, `RR ${ms(c3.t - b.t)} ms – ${Math.abs(c3.t - b.t - (b.t - a.t)) > 0.08 ? 'inny' : 'podobny'}`, ['rytm']);
     }
+    if (r === 'vf') add('rytm', 'pasek', 1, 3.2, 'chaotyczne fale, brak QRS', ['rytm', 'pauza', 'QRS']);
     if (r === 'af') {
       const v = sv[2];
       if (v) add('P', 'pasek', v.t - 0.5, v.t - 0.05, 'fale f, brak P', ['P', 'fF']);
@@ -443,7 +444,7 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
         add('rytm', 'pasek', v.t, v.t + 0.16, 'PVC – szerokie, bez P', ['rytm', 'pvc', 'QRS', 'mono']);
         add('T', 'pasek', v.t + 0.2, v.t + 0.42, 'T przeciwne do QRS', ['T', 'pvc']);
         const prev = S.ev[i - 1], next = S.ev[i + 1];
-        if (prev && next) add('rytm', 'pasek', v.t, next.t, `${ms(next.t - prev.t)} ms ≈ 2× RR – pauza wyrównawcza`, ['pauza', 'pvc']);
+        if (prev && next && next.k !== 'v') add('rytm', 'pasek', v.t, next.t, `${ms(next.t - prev.t)} ms ≈ 2× RR – pauza wyrównawcza`, ['pauza', 'pvc']);
       }
     }
     if (e.pac) {
@@ -570,6 +571,25 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
           const vd = beatLead(n);
           if (vd) add('morf', n, vd.t - 0.02, vd.t + morphOf(vd).D + 0.02, n === 'V1' ? 'R największe' : 'R coraz mniejsze', ['prog']);
         }
+      }
+      if (e.pvcPat) {
+        const vs = S.ev.filter((x) => x.k === 'v' && x.t > 0.5 && x.t < 9.3).slice(0, 3);
+        for (const v of vs) add('rytm', 'pasek', v.t, v.t + 0.16, 'PVC', ['rytm', 'pvc', 'QRS']);
+      }
+      if (e.tca) {
+        const vt = beatLead('aVR');
+        if (vt) add('morf', 'aVR', vt.t + morphOf(vt).D * 0.6, vt.t + morphOf(vt).D + 0.02, 'wysokie końcowe R', ['Rwys', 'QRS']);
+        const vi = beatLead('I');
+        if (vi) add('morf', 'I', vi.t + morphOf(vi).D * 0.6, vi.t + morphOf(vi).D + 0.02, 'szerokie S', ['szS', 'QRS']);
+      }
+      if (e.burst) {
+        for (const n of ['II', 'III', 'aVF']) {
+          const c = colOf(n);
+          add('morf', n, c * 2.5 + 0.3, c * 2.5 + 1.6, 'drgania bez związku z QRS', ['art']);
+        }
+        const ws = S.ev.filter((x) => x.t > 1 && x.t < 4.5).slice(0, 2);
+        for (const v of ws) add('rytm', 'pasek', v.t - 0.03, v.t + 0.1, 'własny QRS widoczny w zakłóceniach', ['QRS', 'rytm']);
+        add('morf', 'pasek', 0.4, 4.7, 'seria zakłóceń', ['art']);
       }
       if (e.hipoCa) {
         const vh = beatLead('II');
@@ -808,6 +828,11 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
     if (e.qWave) q.push('patologiczne Q');
     if ((e.voltage ?? 1) < 0.5) q.push('niski woltaż');
     if (e.jAmp) q.push('fale J (Osborna)');
+    if (e.pvcPat) q.push(e.pvcPat === 'bigeminia' ? 'bigeminia komorowa – co drugie pobudzenie to PVC' : e.pvcPat === 'trigeminia' ? 'trigeminia komorowa – co trzecie pobudzenie to PVC' : 'pary pobudzeń komorowych');
+    if (e.tca) q.push('szerokie QRS z wysokim końcowym R w aVR – blokada kanałów sodowych (zatrucie TCA)');
+    if (e.burst) q.push('kilkusekundowa seria zakłóceń w kończynowych, własne QRS widoczne w rytmie – artefakt');
+    if (e.aivr) q.push('szerokie QRS bez P, 60–110/min – przyspieszony rytm komorowy');
+    if (e.sinusoida) q.push('bardzo szerokie QRS zlane z T w falę sinusoidalną – skrajna hiperkaliemia');
     if (e.pm === 'DDD') q.push('stymulacja komór wyzwalana załamkiem P (DDD)');
     if (e.pm === 'VVI' && !e.pmFail) q.push('stymulacja komorowa na żądanie (VVI)');
     if (e.pmFail === 'capture') q.push('iglice stymulatora bez zespołu QRS – brak przechwycenia');

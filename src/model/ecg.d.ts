@@ -59,6 +59,11 @@ export interface ECGConfig {
   digoxin?: boolean;
   hipoCa?: boolean;
   pm?: 'VVI' | 'DDD';
+  pvcPat?: 'bigeminia' | 'trigeminia' | 'pary';
+  tca?: number;
+  burst?: number;
+  aivr?: boolean;
+  sinusoida?: boolean;
   pmRate?: number;
   pmFail?: 'capture' | 'sense';
   swapRL?: boolean;

@@ -133,6 +133,19 @@ const ELEKTRODY: Kafel[] = [
   { t: 'Dekstrokardia', opis: 'I ujemne, R maleje od V1 do V6', cfg: { rhythm: 'sinus', hr: 72, axis: 20, dextro: true }, leads: ['I', 'aVR', 'V1', 'V5'] },
 ];
 
+const ARYTMIE: Kafel[] = [
+  { t: 'Bigeminia', opis: 'co drugie PVC', cfg: { rhythm: 'sinus', hr: 76, pvc: 1, pvcPat: 'bigeminia' }, leads: ['II', 'V1'] },
+  { t: 'Trigeminia', opis: 'co trzecie PVC', cfg: { rhythm: 'sinus', hr: 80, pvc: 1, pvcPat: 'trigeminia' }, leads: ['II', 'V1'] },
+  { t: 'Pary PVC', opis: 'dwa PVC pod rząd', cfg: { rhythm: 'sinus', hr: 78, pvc: 1, pvcPat: 'pary' }, leads: ['II', 'V1'] },
+  { t: 'AIVR', opis: 'szeroki rytm 60–110/min', cfg: { rhythm: 'vt', hr: 82, qrs: 150, aivr: true }, leads: ['II', 'V1'] },
+  { t: 'AF + WPW', opis: 'szybko, szeroko, niemiarowo', cfg: { rhythm: 'af', hr: 205, wpw: true, qrs: 150 }, leads: ['II', 'V1'] },
+  { t: 'SVT z aberracją', opis: 'miarowy, typowy LBBB', cfg: { rhythm: 'svt', hr: 175, bbb: 'L' }, leads: ['I', 'V1', 'V6'] },
+  { t: 'Zatrucie TCA', opis: 'szeroki QRS, R w aVR', cfg: { rhythm: 'sinus', hr: 125, qrs: 130, tca: 0.6 }, leads: ['I', 'aVR', 'V1'] },
+  { t: 'Sinusoida', opis: 'skrajna hiperkaliemia', cfg: { rhythm: 'sinus', hr: 44, pAmp: 0.05, qrs: 240, tAmp: 2.2, sinusoida: true }, leads: ['II', 'V2'] },
+  { t: 'VF grube', opis: 'duże fale', cfg: { rhythm: 'vf', vfAmp: 1.5 }, leads: ['II', 'V1'] },
+  { t: 'VF drobne', opis: 'łatwo pomylić z asystolią', cfg: { rhythm: 'vf', vfAmp: 0.3 }, leads: ['II', 'V1'] },
+];
+
 const PRZEROST: Kafel[] = [
   { t: 'Przerost LK ze strain', opis: 'ST opada wypukłością ku górze w ujemne T', cfg: { rhythm: 'sinus', hr: 70, lvh: true, axis: 50 }, leads: ['V5', 'V6', 'V1'] },
   { t: 'Przerost LK bez strain', opis: 'dla porównania', cfg: { rhythm: 'sinus', hr: 70, lvh: true, lvhStrain: false, axis: 50 }, leads: ['V5', 'V6', 'V1'] },
@@ -176,6 +189,7 @@ export function GaleriaPage() {
       <Sekcja t="Kształty obniżenia ST" kafle={OBNIZENIA} />
       <Sekcja t="Uniesienia ST w praktyce" kafle={WZORCE} />
       <Sekcja t="Rzadsze wzorce" kafle={RZADSZE} />
+      <Sekcja t="Arytmie i zatrucia" kafle={ARYTMIE} />
       <Sekcja t="Stymulator" kafle={STYM} />
       <Sekcja t="Elektrody i położenie serca" kafle={ELEKTRODY} />
       <Sekcja t="Przerost lewej komory" kafle={PRZEROST} />

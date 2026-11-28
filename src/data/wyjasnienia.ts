@@ -42,6 +42,28 @@ export const WYJASNIENIA: Record<string, string> = {
     'Zamiana elektrod prawej i lewej ręki odwraca odprowadzenie I i zamienia II z III oraz aVR z aVL. Serce jest zdrowe, zmienia się tylko „punkt widzenia”: w I wszystko jest ujemne, aVR wygląda jak normalne aVL. Odprowadzenia przedsercowe mają własne elektrody, więc się nie zmieniają.',
   dekstrokardia:
     'Serce leży po prawej stronie klatki piersiowej, jak w lustrze. Pobudzenie biegnie w prawo, więc w I wszystko jest ujemne, podobnie jak przy zamianie elektrod. Różnicę widać w przedsercowych: elektrody V3–V6 leżą daleko od serca, więc R maleje od V1 do V6.',
+  bigeminia:
+    'Ognisko w komorze pobudza serce zaraz po każdym pobudzeniu zatokowym. Komora kurczy się za wcześnie i słabo, więc takie pobudzenie często nie daje fali tętna – pulsoksymetr może pokazać połowę rzeczywistej częstości.',
+  trigeminia:
+    'To samo ognisko co w bigeminii, ale odzywa się rzadziej: po dwóch pobudzeniach zatokowych. Pauza po PVC wynika z tego, że pobudzenie zatokowe trafia na komory w refrakcji.',
+  'pary-pvc':
+    'Dwa pobudzenia komorowe pod rząd świadczą o większej pobudliwości komór niż pojedyncze PVC. Po zawale to sygnał zwiększonego ryzyka częstoskurczu komorowego.',
+  aivr:
+    'Ośrodek w komorze przyspiesza i przejmuje rytm, gdy jest szybszy od węzła zatokowego. Jest wolniejszy niż VT (50–110/min) i zwykle łagodny. Typowo pojawia się po udrożnieniu tętnicy w zawale.',
+  'af-wpw':
+    'Droga dodatkowa nie ma hamulca węzła AV, więc przy migotaniu przedsionków bardzo szybkie pobudzenia przechodzą prosto do komór. QRS są szerokie i zmienne, bo komory pobudzają się różnymi drogami. Leki blokujące węzeł AV kierują jeszcze więcej pobudzeń przez drogę dodatkową – grozi to VF.',
+  'svt-aberracja':
+    'Częstoskurcz nadkomorowy przewodzi się do komór przez uszkodzoną odnogę, więc QRS jest szeroki, choć źródło jest nad komorami. Morfologia jest typowym blokiem odnogi, a stary zapis pokazuje ten sam blok.',
+  'zatrucie-tca':
+    'Trójpierścieniowe leki przeciwdepresyjne blokują szybkie kanały sodowe w mięśniu komór, więc pobudzenie szerzy się wolniej – QRS się poszerza, a najbardziej opóźniona jest prawa strona serca. Stąd późny wektor w prawo: wysokie końcowe R w aVR i szerokie S w I. Wodorowęglan sodu zwiększa stężenie sodu i zasadowicę, co częściowo znosi tę blokadę.',
+  'hiperkaliemia-sinusoida':
+    'Przy bardzo wysokim potasie mięsień przewodzi tak wolno, że QRS rozciąga się i zlewa z T, a przedsionki przestają się pobudzać. Następnym krokiem jest VF albo asystolia. Wapń stabilizuje błonę komórek w ciągu minut.',
+  'artefakt-vt':
+    'Ruch kończyn, dreszcze albo szczotkowanie zębów dają drgania w elektrodach kończynowych. Serce bije dalej swoim rytmem, a jego QRS przechodzą przez zakłócenia w regularnych odstępach. W odprowadzeniach przedsercowych zakłócenia są słabsze.',
+  'vf-grube':
+    'Wiele ognisk w komorach pobudza się chaotycznie i komory tylko drżą, nie pompując krwi. Duża amplituda fal oznacza zwykle świeże VF z lepszą szansą na skuteczną defibrylację.',
+  'vf-drobne':
+    'Im dłużej trwa VF bez skutecznej RKO, tym bardziej mięsień się wyczerpuje, a fale maleją. Drobne VF nadal jest rytmem do defibrylacji – trzeba je odróżnić od asystolii.',
   'wczesna-repolaryzacja':
     'U młodych, wytrenowanych osób część mięśnia komór repolaryzuje się wcześniej niż reszta. Na końcu QRS powstaje drobne zazębienie albo „haczyk” (punkt J), a odcinek ST jest lekko uniesiony i wklęsły, zwykle do 2 mm, najwyraźniej w V3–V5. Wysoki tonus nerwu błędnego daje do tego bradykardię i wysokie T. To wariant normy: brakuje zmian przeciwstawnych, obniżenia PR i dynamiki w kolejnych zapisach.',
   'sinus-norma':

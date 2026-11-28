@@ -27,6 +27,10 @@ const KATALOG: [string, string, string, string[]][] = [
   ['vt', 'rytm', 'Częstoskurcz komorowy', ['QRS', 'mono']],
   ['tdp', 'rytm', 'Torsade de pointes', ['tdp', 'QRS']],
   ['vf', 'rytm', 'Migotanie komór', ['rytm']],
+  ['stymV', 'rytm', 'Rytm stymulowany komorowo (iglica przed szerokim QRS)', ['spike', 'QRS']],
+  ['stymDDD', 'rytm', 'Stymulacja komór wyzwalana załamkiem P (DDD)', ['spike', 'P']],
+  ['brakWych', 'rytm', 'Brak przechwycenia (iglica bez QRS)', ['spike', 'pauza']],
+  ['brakDet', 'rytm', 'Zaburzona detekcja (iglice mimo własnych QRS)', ['spike']],
   ['asystolia', 'rytm', 'Brak zespołów QRS (asystolia / zatrzymanie komór)', ['pauza']],
   ['czestNorm', 'czest', 'Częstość komór prawidłowa (60–100/min)', ['czest']],
   ['bradykardia', 'czest', 'Bradykardia (<60/min)', ['czest']],
@@ -48,6 +52,8 @@ const KATALOG: [string, string, string, string[]][] = [
   ['iRBBB', 'iv', 'Niepełny blok prawej odnogi', ['rsr']],
   ['LAFB', 'iv', 'Blok przedniej wiązki lewej odnogi (LAFB)', ['os']],
   ['LPFB', 'iv', 'Blok tylnej wiązki lewej odnogi (LPFB)', ['os']],
+  ['zamianaRL', 'os', 'Zamiana elektrod RA/LA (ujemne P, QRS i T w I)', ['P', 'QRS', 'T']],
+  ['dekstro', 'os', 'Dekstrokardia (ujemne I, R maleje od V1 do V6)', ['P', 'prog']],
   ['osPosr', 'os', 'Oś prawidłowa (od −30° do +90°)', ['os']],
   ['osL', 'os', 'Odchylenie osi w lewo (lewogram)', ['os']],
   ['osP', 'os', 'Odchylenie osi w prawo (prawogram)', ['os']],
@@ -102,7 +108,7 @@ const MYLI: Record<string, string[]> = {
   czestNorm: ['bradykardia', 'tachykardia'],
   bradykardia: ['sa', 'av1', '21', 'wezlowy', 'czestNorm'],
   tachykardia: ['svt', 'flutter', 'af', 'pac', 'czestNorm'],
-  pvc: ['pac', 'LBBB', 'vt', 'niemiarSin'],
+  pvc: ['pac', 'LBBB', 'vt', 'niemiarSin', 'brakDet'],
   pac: ['pvc', 'af', 'niemiarSin', 'sa'],
   sa: ['wenck', 'mob2', '21', 'pac', 'niemiarSin'],
   prNorm: ['av1', 'WPW'],
@@ -110,18 +116,18 @@ const MYLI: Record<string, string[]> = {
   wenck: ['mob2', '21', 'av1', 'sa', 'av3'],
   mob2: ['wenck', '21', 'av3', 'sa'],
   '21': ['wenck', 'mob2', 'av3', 'bradykardia'],
-  av3: ['21', 'mob2', 'wezlowy', 'wenck'],
+  av3: ['21', 'mob2', 'wezlowy', 'wenck', 'brakWych', 'stymDDD'],
   WPW: ['LBBB', 'av1', 'szerQRS', 'q', 'prNorm'],
   qrsWaski: ['szerQRS', 'iRBBB'],
   szerQRS: ['LBBB', 'RBBB', 'WPW', 'iRBBB', 'qrsWaski'],
-  LBBB: ['RBBB', 'WPW', 'stUp', 'lvh', 'iRBBB', 'sgarbossa'],
+  LBBB: ['RBBB', 'WPW', 'stUp', 'lvh', 'iRBBB', 'sgarbossa', 'stymV'],
   RBBB: ['LBBB', 'iRBBB', 'rvh', 'brugada'],
   iRBBB: ['RBBB', 'brugada', 'rvh', 'szerQRS'],
   LAFB: ['LPFB', 'osP', 'LBBB', 'q', 'osPosr'],
   LPFB: ['LAFB', 'osL', 'rvh', 'osPosr'],
   osPosr: ['osL', 'osP'],
   osL: ['osP', 'LPFB', 'osPosr'],
-  osP: ['osL', 'LAFB', 'osPosr'],
+  osP: ['osL', 'LAFB', 'osPosr', 'zamianaRL', 'dekstro'],
   pulm: ['mitr', 'pPlaskie', 'rvh'],
   mitr: ['pulm', 'av1', 'lvh'],
   pPlaskie: ['pulm', 'mitr', 'wezlowy'],
@@ -135,6 +141,12 @@ const MYLI: Record<string, string[]> = {
   brugada: ['RBBB', 'stUp', 'iRBBB', 'perikard'],
   helmet: ['stUp', 'perikard', 'fJ'],
   wczRepol: ['stUp', 'perikard', 'fJ', 'hiper'],
+  stymV: ['LBBB', 'vt', 'szerQRS'],
+  stymDDD: ['stymV', 'av3', 'LBBB'],
+  brakWych: ['av3', 'sa', 'mob2'],
+  brakDet: ['pvc', 'brakWych', 'stymV'],
+  zamianaRL: ['dekstro', 'osP', 'LPFB'],
+  dekstro: ['zamianaRL', 'osP', 'niski'],
   deWinter: ['stUp', 'hiper', 'stDn', 'szpicz'],
   digoksyna: ['stDn', 'plaskie', 'qtDl'],
   tetniak: ['stUp', 'q', 'perikard'],
@@ -304,6 +316,25 @@ export function cechyZapisu(g: GenerateResult): CechyZapisu {
     ['stUp', 'szpicz', 'hiper', 'fJ'].forEach((x) => niepewne.add(x));
   }
   if (!wide && K.leads.stUp.req.length === 1 && K.leads.stUp.req[0] === 'aVR' && K.leads.stDn.req.length >= 4) add('stUp', ['aVR']);
+  const zdejmij = (xs: string[]) => xs.forEach((x) => {
+    jest.delete(x);
+    niepewne.add(x);
+  });
+  if (e.pm) {
+    const stym = K.rytm[0] === 'stym';
+    if (stym || e.pmFail === 'capture') add('stymV');
+    else niepewne.add('stymV');
+    if (e.pm === 'DDD') add('stymDDD');
+    if (e.pmFail === 'capture') add('brakWych');
+    if (e.pmFail === 'sense') add('brakDet');
+    if (e.rhythm === 'af') add('af');
+    if (stym || e.pmFail === 'capture') zdejmij(['LBBB', 'LAFB', 'LPFB', 'osL', 'osP', 'osPosr', 'stUp', 'stDn', 'tNeg', 'q', 'lvh', 'av3', 'zatokowy', 'wezlowy', 'pvc', 'czestNorm']);
+    else zdejmij(['pvc', 'szerQRS', 'qrsWaski', 'tNeg', 'stDn', 'stUp']);
+  }
+  if (e.swapRL || e.dextro) {
+    add(e.swapRL ? 'zamianaRL' : 'dekstro', e.swapRL ? ['I', 'aVR'] : ['I', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6']);
+    zdejmij(['osP', 'osPosr', 'osL', 'zatokowy', 'LPFB', 'LAFB', 'rvh', 'q', 'tNeg', 'niski', 'pPlaskie']);
+  }
   if (ry === 'asystolia' && jest.has('av3')) {
     jest.delete('av3');
     niepewne.add('av3');

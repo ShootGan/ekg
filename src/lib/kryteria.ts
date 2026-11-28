@@ -75,6 +75,7 @@ const REGULY: [RegExp, string[]][] = [
   [/artefakt|drżeni|szum|zakłóc|pływa|izolini|50 Hz/, ['art']],
   [/zły kontakt|poszarpana|nie do oceny/, ['bad']],
   [/hełm|kopuł/, ['helm']],
+  [/iglic/, ['spike']],
 ];
 
 const GRUPY_ODPR: [RegExp, string[]][] = [

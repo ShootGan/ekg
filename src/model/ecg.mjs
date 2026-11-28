@@ -44,7 +44,7 @@
   var DEF = { rhythm: 'sinus', hr: 75, pr: 160, qrs: 90, qtc: 420, axis: 60, pAmp: 1, tAmp: 1, tAnt: 0.5, voltage: 1, stAmp: 0.2, fAmp: 1, vfAmp: 1, avRatio: null };
 
   function create() {
-    var E = null, cache = {}, mainDir = null;
+    var E = null, cache = {}, mainDir = null, LT = LEADS;
     function cfg(e) {
       var o = {}, k; for (k in DEF) o[k] = DEF[k]; e = e || {};
       for (k in e) if (e[k] !== undefined && e[k] !== null) o[k] = e[k];
@@ -55,7 +55,17 @@
       if (o.av === '2:1') o.avN = 2; else o.avN = o.avRatio || (o.av === 'wenckebach' ? 4 : 3);
       return o;
     }
-    function config(e) { E = cfg(e); cache = {}; mainDir = fr(E.axis, E.rvh ? 0.55 : -0.42); }
+    function config(e) {
+      E = cfg(e); cache = {}; mainDir = fr(E.axis, E.rvh ? 0.55 : -0.42);
+      LT = LEADS;
+      if (E.swapRL || E.dextro) {
+        var VK = { V1: 1, V2: 0.85, V3: 0.6, V4: 0.45, V5: 0.35, V6: 0.3 };
+        LT = {}; NAMES.forEach(function (n) {
+          var l = LEADS[n], pre = n.charAt(0) === 'V';
+          LT[n] = pre && !E.dextro ? l : pre ? sc([-l[0], l[1], l[2]], VK[n]) : [-l[0], l[1], l[2]];
+        });
+      }
+    }
     config({});
 
     // ---------- morfologia ----------
@@ -145,7 +155,7 @@
       cache[key] = m; return m;
     }
     function pMorph(kind) { var key = 'P|' + kind; if (!cache[key]) cache[key] = { c: pComps(kind), P: {}, L: {} }; return cache[key]; }
-    function proj(comp, lead) { var k = '_' + lead; if (comp[k] === undefined) comp[k] = comp.a * dot(comp.d, LEADS[lead] || LEADS.II); return comp[k]; }
+    function proj(comp, lead) { var k = '_' + lead; if (comp[k] === undefined) comp[k] = comp.a * dot(comp.d, LT[lead] || LT.II); return comp[k]; }
     function evalComps(c, d, lead, qk) {
       var v = 0;
       for (var i = 0; i < c.length; i++) {
@@ -158,7 +168,7 @@
     }
 
     // ---------- harmonogram ----------
-    function scheduler() { return { nA: null, nV: null, nS: null, ev: [], atr: [], sp: [], wk: 0, sa: 0, lastV: null }; }
+    function scheduler() { return { nA: null, nV: null, nS: null, ev: [], atr: [], sp: [], pm: [], pmN: null, pmK: 0, wk: 0, sa: 0, lastV: null }; }
     function aRate() {
       if (E.atrialRate) return E.atrialRate;
       if (E.av === 3 || E.rhythm === 'asystole') return 80;
@@ -204,6 +214,7 @@
           else if (E.av === 'wenckebach') { var i = S.wk % E.avN; if (i === E.avN - 1) conducted = false; else pr += 0.2 * (1 - Math.pow(0.5, i)); S.wk++; }
           else if (E.av === 'mobitz2' || E.av === '2:1') { if (S.wk % E.avN === E.avN - 1) conducted = false; S.wk++; }
           if (conducted) pushV(S, ta + pr, 'n', R);
+          else if (E.pm === 'DDD') { S.pm.push({ t: ta + 0.16 }); pushV(S, ta + 0.172, 'p', R); }
         }
         if (E.av === 3 && !cap && E.hr > 0) indep(S, t0, tEnd, 'e', R);
       } else if (!cap) {
@@ -211,6 +222,29 @@
         else if (r === 'vt') indep(S, t0, tEnd, 'vt', R);
         else if (r === 'tdp') indep(S, t0, tEnd, 'tdp', R);
       }
+      if (E.pm === 'VVI' && !act) vvi(S, t0, tEnd);
+    }
+    function vvi(S, t0, tEnd) { // stymulacja komorowa na żądanie; pmFail: 'capture' – co trzecia iglica bez QRS, 'sense' – iglice w stałym rytmie mimo własnych QRS
+      var iv = 60 / (E.pmRate || 60), fail = E.pmFail;
+      if (S.pmN == null || S.pmN < t0 - 2) S.pmN = t0 + 0.2;
+      var own = function (a, b) { return S.ev.filter(function (e) { return e.k !== 'p' && e.t > a && e.t <= b; }); };
+      while (S.pmN <= tEnd) {
+        var ts = S.pmN;
+        if (fail !== 'sense') { var o = own(ts - iv, ts); if (o.length) { S.pmN = Math.max(o[o.length - 1].t + iv, ts + 0.001); continue; } }
+        S.pm.push({ t: ts });
+        var k = S.pmK++, cap = true;
+        if (fail === 'capture' && k % 3 === 2) cap = false;
+        if (fail === 'sense') {
+          var prev = S.ev.filter(function (e) { return e.t < ts; }).pop(), next = S.ev.filter(function (e) { return e.t > ts; })[0];
+          cap = (!prev || ts - prev.t > 0.32) && (!next || next.t - ts > 0.42);
+        }
+        if (cap) S.ev.push({ t: ts + 0.012, k: 'p', rr: iv });
+        S.pmN = ts + iv;
+      }
+      S.ev.sort(function (a, b) { return a.t - b.t; });
+      for (var i = 1; i < S.ev.length; i++) S.ev[i].rr = clamp(S.ev[i].t - S.ev[i - 1].t, 0.25, 4);
+      S.ev.forEach(function (e, j) { e.ph = j; });
+      if (S.ev.length) S.lastV = S.ev[S.ev.length - 1].t;
     }
     function indep(S, t0, tEnd, k, R) {
       if (S.nV == null || S.nV < t0 - 2) S.nV = t0 + 0.05;
@@ -224,6 +258,7 @@
       while (S.ev.length && S.ev[0].t < tMin - 1.2) S.ev.shift();
       while (S.atr.length && S.atr[0].t < tMin - 1.2) S.atr.shift();
       while (S.sp.length && S.sp[0] < tMin - 1.2) S.sp.shift();
+      while (S.pm.length && S.pm[0].t < tMin - 1.2) S.pm.shift();
     }
 
     // ---------- wartość odprowadzenia w chwili t [mV] ----------
@@ -235,7 +270,7 @@
       return k;
     }
     function leadEvents(name, t, S) {
-      var v = 0, i, d, L = LEADS[name] || LEADS.II, li = NAMES.indexOf(name), vary = !!(E.beatVar || E.alternans);
+      var v = 0, i, d, L = LT[name] || LT.II, li = NAMES.indexOf(name), vary = !!(E.beatVar || E.alternans);
       for (i = S.atr.length - 1; i >= 0; i--) { d = t - S.atr[i].t; if (d < -0.05) continue; if (d > 0.6) break; v += evalComps(pMorph(S.atr[i].k).c, d, name); }
       for (i = S.ev.length - 1; i >= 0; i--) {
         var e = S.ev[i]; d = t - e.t; if (d < -0.12) continue; if (d > 1.1) break;
@@ -244,6 +279,10 @@
         else v += evalComps(m.c, d, name, vary && e.k !== 'vt' ? beatK(e, li) : undefined);
       }
       for (i = S.sp.length - 1; i >= 0; i--) { d = t - S.sp[i]; if (d < 0) continue; if (d > 0.02) break; if (d < 0.006) v += 2.2 * dot(norm([0.3, 0.9, 0.3]), L) * (1 - d / 0.006); }
+      for (i = S.pm.length - 1; i >= 0; i--) {
+        d = t - S.pm[i].t; if (d < -0.001) continue; if (d > 0.02) break;
+        if (d < 0.006) { var pd = dot(norm(S.pm[i].a ? [0.2, 0.6, 0.7] : [-0.3, 0.9, 0.35]), L); v += 0.8 * pd + (pd < 0 ? -0.35 : 0.35); }
+      }
       return v;
     }
     function isBad(name) { var b = E.badLead; return !!b && (Array.isArray(b) ? b.indexOf(name) >= 0 : b === name); }
@@ -257,7 +296,7 @@
       return v;
     }
     function lead(name, t, S, ctx) {
-      var r = E.rhythm, L = LEADS[name] || LEADS.II;
+      var r = E.rhythm, L = LT[name] || LT.II;
       if (r === 'off') return 0;
       var v = leadEvents(name, t, S);
       if (r === 'af' && !(ctx && ctx.pacer && ctx.pacer.captured)) { var f = 0.07 * E.fAmp; v += f * dot(norm([0.2, 0.5, 0.85]), L) * (Math.sin(t * 2 * Math.PI * 6.1) * 0.6 + Math.sin(t * 2 * Math.PI * 7.7 + 1) * 0.4 + Math.sin(t * 2 * Math.PI * 4.9 + 2) * 0.3); }
@@ -279,7 +318,8 @@
       var ev = S.ev.filter(function (e) { return e.t >= win[0] && e.t <= win[1]; }), hr = null, r = E.rhythm;
       if (ev.length > 1) hr = Math.round((ev.length - 1) * 60 / (ev[ev.length - 1].t - ev[0].t));
       else if (r !== 'vf' && r !== 'asystole') hr = Math.round(60 / Math.max(0.3, ev[0] ? ev[0].rr : 1));
-      var cap = pacer && pacer.captured, kind = cap ? 'p' : r === 'vt' ? 'vt' : r === 'tdp' ? 'tdp' : 'n', rr = hr ? 60 / hr : 1, m = morph(kind, rr);
+      var paced = E.pm && ev.filter(function (e) { return e.k === 'p'; }).length * 2 > ev.length;
+      var cap = (pacer && pacer.captured) || paced, kind = cap ? 'p' : r === 'vt' ? 'vt' : r === 'tdp' ? 'tdp' : 'n', rr = hr ? 60 / hr : 1, m = morph(kind, rr);
       var oneToOne = sinusLike() && !cap && (E.av === 0 || E.av === 1 || E.av === 'mobitz2' || E.av === '2:1');
       var o = { hr: r === 'vf' ? null : hr, pr: oneToOne ? Math.round(E.pr) : null, qrs: Math.round(m.D * 1000), qt: Math.round(m.qt * 1000) };
       o.qtc = Math.round(o.qt / Math.sqrt(rr));

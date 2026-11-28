@@ -58,6 +58,11 @@ export interface ECGConfig {
   wellensA?: boolean;
   digoxin?: boolean;
   hipoCa?: boolean;
+  pm?: 'VVI' | 'DDD';
+  pmRate?: number;
+  pmFail?: 'capture' | 'sense';
+  swapRL?: boolean;
+  dextro?: boolean;
   aneurysm?: Injury;
   s1q3t3?: boolean | number;
   brugada?: boolean | 1 | 2;
@@ -126,6 +131,9 @@ export interface SchedulerState {
   ev: Ev[];
   atr: Atr[];
   sp: number[];
+  pm: { t: number; a?: boolean }[];
+  pmN: number | null;
+  pmK: number;
   wk: number;
   sa: number;
   lastV: number | null;

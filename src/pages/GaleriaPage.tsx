@@ -120,6 +120,19 @@ const RZADSZE: Kafel[] = [
   { t: 'LBBB bez zawału', opis: 'dla porównania: ST przeciwne do QRS', cfg: { rhythm: 'sinus', hr: 84, bbb: 'L' }, leads: ['I', 'V5', 'V6'] },
 ];
 
+const STYM: Kafel[] = [
+  { t: 'Stymulacja DDD', opis: 'P, iglica, szeroki QRS', cfg: { rhythm: 'sinus', av: 3, atrialRate: 74, hr: 0, pm: 'DDD' }, leads: ['II', 'V1', 'V5'] },
+  { t: 'VVI w migotaniu przedsionków', opis: 'iglice 60/min, własne wąskie QRS hamują', cfg: { rhythm: 'af', hr: 38, pm: 'VVI', pmRate: 60 }, leads: ['II', 'V1', 'V5'] },
+  { t: 'Brak przechwycenia', opis: 'co trzecia iglica bez QRS', cfg: { rhythm: 'sinus', av: 3, atrialRate: 78, hr: 0, pm: 'VVI', pmRate: 70, pmFail: 'capture' }, leads: ['II', 'V1', 'V5'] },
+  { t: 'Zaburzona detekcja', opis: 'iglice mimo własnych QRS', cfg: { rhythm: 'sinus', hr: 78, pm: 'VVI', pmRate: 60, pmFail: 'sense' }, leads: ['II', 'V1', 'V5'] },
+];
+
+const ELEKTRODY: Kafel[] = [
+  { t: 'Prawidłowo', opis: 'dla porównania', cfg: { rhythm: 'sinus', hr: 72, axis: 20 }, leads: ['I', 'aVR', 'V1', 'V5'] },
+  { t: 'Zamiana RA/LA', opis: 'I ujemne, przedsercowe bez zmian', cfg: { rhythm: 'sinus', hr: 72, axis: 20, swapRL: true }, leads: ['I', 'aVR', 'V1', 'V5'] },
+  { t: 'Dekstrokardia', opis: 'I ujemne, R maleje od V1 do V6', cfg: { rhythm: 'sinus', hr: 72, axis: 20, dextro: true }, leads: ['I', 'aVR', 'V1', 'V5'] },
+];
+
 const PRZEROST: Kafel[] = [
   { t: 'Przerost LK ze strain', opis: 'ST opada wypukłością ku górze w ujemne T', cfg: { rhythm: 'sinus', hr: 70, lvh: true, axis: 50 }, leads: ['V5', 'V6', 'V1'] },
   { t: 'Przerost LK bez strain', opis: 'dla porównania', cfg: { rhythm: 'sinus', hr: 70, lvh: true, lvhStrain: false, axis: 50 }, leads: ['V5', 'V6', 'V1'] },
@@ -163,6 +176,8 @@ export function GaleriaPage() {
       <Sekcja t="Kształty obniżenia ST" kafle={OBNIZENIA} />
       <Sekcja t="Uniesienia ST w praktyce" kafle={WZORCE} />
       <Sekcja t="Rzadsze wzorce" kafle={RZADSZE} />
+      <Sekcja t="Stymulator" kafle={STYM} />
+      <Sekcja t="Elektrody i położenie serca" kafle={ELEKTRODY} />
       <Sekcja t="Przerost lewej komory" kafle={PRZEROST} />
       <section className="gal-sec">
         <h2>Przypadki z banku ({widoczne.length})</h2>

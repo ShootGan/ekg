@@ -199,7 +199,8 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
   const sinus = ['sinus', 'pea'].includes(r);
   const wide = ['vt', 'tdp', 'vf', 'asystole'].includes(r);
   const sec = !!(e.lvh || e.rvh || e.bbb === 'L' || e.bbb === 'R' || e.wpw);
-  const mainKind = (RYTMK[r] === 'vt' ? 'vt' : RYTMK[r] === 'tdp' ? 'tdp' : null) as string | null;
+  const paced = !!e.pm && S.ev.filter((v) => v.k === 'p').length * 2 > S.ev.length;
+  const mainKind = (paced ? 'p' : RYTMK[r] === 'vt' ? 'vt' : RYTMK[r] === 'tdp' ? 'tdp' : null) as string | null;
 
   const evN = S.ev.filter((v) => v.t > 0.15 && v.t < 9.7);
   const beatIn = (t0: number, t1: number, kinds?: string[]) =>
@@ -231,7 +232,7 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
       P: { req: [], ok: [] }, sa: [], av: [], iv: { req: [], ok: [] },
       pr: null, qrs: null, qt: null, qtc: null, qtK: [], morf: { req: [], ok: [] }, stF: { req: [], ok: [] }, T: { req: [], ok: [] },
     };
-    K.rytm = r === 'asystole' ? (e.atrialRate ? ['zatrzymanie'] : ['asystolia']) : sinus ? ['zatokowy'] : [RYTMK[r] || r];
+    K.rytm = paced ? ['stym'] : r === 'asystole' ? (e.atrialRate ? ['zatrzymanie'] : ['asystolia']) : sinus ? ['zatokowy'] : [RYTMK[r] || r];
     if (r === 'tdp') K.rytm.push('vt');
     const drops = ['wenckebach', 'mobitz2'].includes(String(e.av ?? '')) || !!e.sa;
     const pvcIn = S.ev.some((v) => v.k === 'v' && v.t > 0.5 && v.t < 9.3);
@@ -278,7 +279,7 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
     if (e.bbb === 'R') iv.req.push('RBBB');
     if (e.bbb === 'iR') iv.req.push('iRBBB');
     if (e.wpw) iv.req.push('WPW');
-    if (!e.bbb && !e.wpw && sinus && (M.qrs ?? 0) >= 120) iv.req.push('IVCD');
+    if (!e.bbb && !e.wpw && !e.pm && sinus && (M.qrs ?? 0) >= 120) iv.req.push('IVCD');
     if (e.av === 3 && (M.qrs ?? 0) >= 120) {
       iv.ok.push('IVCD', 'LBBB', 'RBBB');
       iv.req = [];
@@ -549,6 +550,27 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
       add('QRS', 'pasek', vq2.t, vq2.t + morphOf(vq2).D, `QRS ${ms(morphOf(vq2).D)} ms`, ['QRS']);
       if (K.qt != null) add('QT', 'pasek', vq3.t, vq3.t + morphOf(vq3).qt, `QT ${K.qt} ms, QTc ${K.qtc}`, ['QT']);
       if (e.wpw) add('prz', 'pasek', vq.t - 0.01, vq.t + 0.05, 'fala delta', ['delta']);
+      if (e.pm) {
+        const sp = (S.pm as { t: number }[]).filter((p) => p.t > 0.3 && p.t < 9.6);
+        const zl = sp.filter((p) => !S.ev.some((v) => v.k === 'p' && Math.abs(v.t - p.t - 0.012) < 0.005));
+        const wyb = [...sp.slice(0, 3), ...zl.slice(0, 2)].filter((p, i, a) => a.indexOf(p) === i);
+        for (const p of wyb) {
+          const ok = !zl.includes(p);
+          add('morf', 'pasek', p.t - 0.04, p.t + (ok ? 0.2 : 0.12), ok ? 'iglica + QRS' : e.pmFail === 'sense' ? 'iglica mimo własnego rytmu' : 'iglica bez QRS', ok ? ['spike', 'QRS'] : ['spike', 'pauza', 'QRS']);
+        }
+      }
+      if (e.swapRL || e.dextro) {
+        const vI = beatLead('I');
+        if (vI) add('morf', 'I', vI.t - 0.14, vI.t + morphOf(vI).tp + 0.08, 'ujemne P, QRS i T', ['P', 'QRS', 'T']);
+        const vR = beatLead('aVR');
+        if (vR) add('morf', 'aVR', vR.t - 0.02, vR.t + morphOf(vR).D + 0.02, 'dodatni QRS', ['QRS']);
+      }
+      if (e.dextro) {
+        for (const n of ['V1', 'V2', 'V3', 'V4', 'V5', 'V6']) {
+          const vd = beatLead(n);
+          if (vd) add('morf', n, vd.t - 0.02, vd.t + morphOf(vd).D + 0.02, n === 'V1' ? 'R największe' : 'R coraz mniejsze', ['prog']);
+        }
+      }
       if (e.hipoCa) {
         const vh = beatLead('II');
         if (vh) {
@@ -786,6 +808,12 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
     if (e.qWave) q.push('patologiczne Q');
     if ((e.voltage ?? 1) < 0.5) q.push('niski woltaż');
     if (e.jAmp) q.push('fale J (Osborna)');
+    if (e.pm === 'DDD') q.push('stymulacja komór wyzwalana załamkiem P (DDD)');
+    if (e.pm === 'VVI' && !e.pmFail) q.push('stymulacja komorowa na żądanie (VVI)');
+    if (e.pmFail === 'capture') q.push('iglice stymulatora bez zespołu QRS – brak przechwycenia');
+    if (e.pmFail === 'sense') q.push('iglice stymulatora mimo własnych QRS – zaburzona detekcja');
+    if (e.swapRL) q.push('ujemne P, QRS i T w I, przedsercowe prawidłowe – zamiana elektrod RA/LA');
+    if (e.dextro) q.push('ujemne P, QRS i T w I, R maleje od V1 do V6 – dekstrokardia');
     if (e.hipoCa) q.push('długi, płaski odcinek ST przy prawidłowym T – hipokalcemia');
     if (e.deWinter) q.push('obniżony punkt J z wysokimi T w przedsercowych – załamki T de Wintera');
     if (e.wellensA) q.push('dwufazowe T w V2–V3 – zespół Wellensa typ A');

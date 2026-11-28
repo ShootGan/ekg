@@ -30,6 +30,18 @@ export const WYJASNIENIA: Record<string, string> = {
     'Po rozległym zawale przednim blizna może się uwypuklać jako tętniak lewej komory. Nad nią utrzymują się zespoły QS i uniesienie ST, często przy niskim T, przez tygodnie i lata. Obraz przypomina świeży zawał, ale nie ma dynamiki ani zmian przeciwstawnych, a stary zapis wygląda tak samo.',
   'lbbb-sgarbossa':
     'W bloku lewej odnogi pobudzenie komór biegnie nieprawidłowo, więc ST i T są zwykle przeciwne do QRS. Ostre niedokrwienie dokłada prąd uszkodzenia: tam, gdzie ST unosi się zgodnie z kierunkiem QRS, mamy dodatnie kryterium Sgarbossy. Tu zawał ściany bocznej unosi ST w I, aVL i V5–V6, w których QRS jest dodatni.',
+  'stymulator-ddd':
+    'Po bloku całkowitym przedsionki nadal biją same, ale pobudzenie nie dochodzi do komór. Stymulator DDD wyczuwa załamek P elektrodą w przedsionku i po stałym opóźnieniu pobudza komorę elektrodą w koniuszku prawej komory. Komory pobudzają się od prawej strony, wolno, przez mięsień – stąd szeroki QRS jak w LBBB i ST-T przeciwne do QRS.',
+  'stymulator-vvi-af':
+    'W migotaniu przedsionków nie ma czego śledzić, więc stymulator pracuje w trybie VVI: czeka na własny QRS, a gdy go nie ma przez ustalony czas, pobudza komorę. Własne, wąskie pobudzenia przewiedzione z migotania hamują stymulator, stymulowane mają iglicę i szeroki QRS.',
+  'stymulator-brak-przechwycenia':
+    'Stymulator wysyła impuls, ale ten nie pobudza mięśnia – np. przez przesunięcie elektrody, uszkodzenie przewodu, wzrost progu stymulacji (zawał, hiperkaliemia, leki) albo wyczerpanie baterii. Na EKG iglica nie ma za sobą QRS. U pacjenta z blokiem całkowitym oznacza to pauzy i ryzyko asystolii.',
+  'stymulator-brak-detekcji':
+    'Stymulator nie wykrywa własnych pobudzeń serca, więc stymuluje w stałym rytmie, jakby ich nie było. Iglice padają na własny QRS albo na T. Te, które trafią w refrakcję, nie dają pobudzenia, ale iglica w fazie narażonej (na T) może wywołać VT albo VF.',
+  'zamiana-elektrod':
+    'Zamiana elektrod prawej i lewej ręki odwraca odprowadzenie I i zamienia II z III oraz aVR z aVL. Serce jest zdrowe, zmienia się tylko „punkt widzenia”: w I wszystko jest ujemne, aVR wygląda jak normalne aVL. Odprowadzenia przedsercowe mają własne elektrody, więc się nie zmieniają.',
+  dekstrokardia:
+    'Serce leży po prawej stronie klatki piersiowej, jak w lustrze. Pobudzenie biegnie w prawo, więc w I wszystko jest ujemne, podobnie jak przy zamianie elektrod. Różnicę widać w przedsercowych: elektrody V3–V6 leżą daleko od serca, więc R maleje od V1 do V6.',
   'wczesna-repolaryzacja':
     'U młodych, wytrenowanych osób część mięśnia komór repolaryzuje się wcześniej niż reszta. Na końcu QRS powstaje drobne zazębienie albo „haczyk” (punkt J), a odcinek ST jest lekko uniesiony i wklęsły, zwykle do 2 mm, najwyraźniej w V3–V5. Wysoki tonus nerwu błędnego daje do tego bradykardię i wysokie T. To wariant normy: brakuje zmian przeciwstawnych, obniżenia PR i dynamiki w kolejnych zapisach.',
   'sinus-norma':

@@ -109,6 +109,17 @@ const WZORCE: Kafel[] = [
   { t: 'STEMI przedni', opis: 'wypukłe uniesienie, zmiany przeciwstawne', cfg: { rhythm: 'sinus', hr: 90, stemi: 'anteroseptal', stAmp: 0.3 }, leads: ['V2', 'V3', 'III'] },
 ];
 
+const RZADSZE: Kafel[] = [
+  { t: 'Załamki T de Wintera', opis: 'obniżony J, ST skośnie w górę w wysokie T', cfg: { rhythm: 'sinus', hr: 88, deWinter: 0.13, axis: 60 }, leads: ['V2', 'V3', 'V4'] },
+  { t: 'Wellens typ A', opis: 'T dwufazowe: najpierw dodatnie, potem ujemne', cfg: { rhythm: 'sinus', hr: 68, wellensA: true }, leads: ['V2', 'V3', 'V4'] },
+  { t: 'Efekt digoksyny', opis: 'nieckowate obniżenie ST', cfg: { rhythm: 'af', hr: 74, digoxin: true, tAmp: 0.6 }, leads: ['V5', 'V6', 'II'] },
+  { t: 'Hipokalcemia', opis: 'długi ST, prawidłowe T', cfg: { rhythm: 'sinus', hr: 76, qtc: 500, hipoCa: true }, leads: ['II', 'V3', 'V5'] },
+  { t: 'Hiperkalcemia', opis: 'krótki QT, T tuż po QRS', cfg: { rhythm: 'sinus', hr: 74, qtc: 330 }, leads: ['II', 'V3', 'V5'] },
+  { t: 'Tętniak pozawałowy', opis: 'QS z uniesieniem ST i niskim T', cfg: { rhythm: 'sinus', hr: 72, qWave: 'anteroseptal', aneurysm: 'anteroseptal', tAmp: 0.6 }, leads: ['V1', 'V2', 'V3'] },
+  { t: 'LBBB + Sgarbossa', opis: 'ST uniesione zgodnie z QRS', cfg: { rhythm: 'sinus', hr: 84, bbb: 'L', stemi: 'lateral', stAmp: 0.3 }, leads: ['I', 'V5', 'V6'] },
+  { t: 'LBBB bez zawału', opis: 'dla porównania: ST przeciwne do QRS', cfg: { rhythm: 'sinus', hr: 84, bbb: 'L' }, leads: ['I', 'V5', 'V6'] },
+];
+
 const PRZEROST: Kafel[] = [
   { t: 'Przerost LK ze strain', opis: 'ST opada wypukłością ku górze w ujemne T', cfg: { rhythm: 'sinus', hr: 70, lvh: true, axis: 50 }, leads: ['V5', 'V6', 'V1'] },
   { t: 'Przerost LK bez strain', opis: 'dla porównania', cfg: { rhythm: 'sinus', hr: 70, lvh: true, lvhStrain: false, axis: 50 }, leads: ['V5', 'V6', 'V1'] },
@@ -151,6 +162,7 @@ export function GaleriaPage() {
       <Sekcja t="Kształty uniesienia ST" kafle={UNIESIENIA} />
       <Sekcja t="Kształty obniżenia ST" kafle={OBNIZENIA} />
       <Sekcja t="Uniesienia ST w praktyce" kafle={WZORCE} />
+      <Sekcja t="Rzadsze wzorce" kafle={RZADSZE} />
       <Sekcja t="Przerost lewej komory" kafle={PRZEROST} />
       <section className="gal-sec">
         <h2>Przypadki z banku ({widoczne.length})</h2>

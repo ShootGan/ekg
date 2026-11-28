@@ -61,6 +61,10 @@ const KATALOG: [string, string, string, string[]][] = [
   ['q', 'morf', 'Patologiczne załamki Q / zespoły QS', ['Q']],
   ['s1q3t3', 'morf', 'Obraz S1Q3T3', ['s1q3t3']],
   ['fJ', 'st', 'Fale J (Osborna)', ['J']],
+  ['deWinter', 'st', 'Załamki T de Wintera (obniżony J, wysokie T)', ['ST', 'T']],
+  ['digoksyna', 'st', 'Efekt digoksyny (nieckowate obniżenie ST)', ['ST']],
+  ['tetniak', 'st', 'Utrwalone uniesienie ST z Q (tętniak pozawałowy)', ['ST', 'Q']],
+  ['sgarbossa', 'st', 'Dodatnie kryteria Sgarbossy w LBBB', ['ST']],
   ['wczRepol', 'st', 'Wczesna repolaryzacja (zazębienie J, wklęsłe ST)', ['J', 'ST']],
   ['brugada', 'st', 'Obraz Brugadów (V1–V2)', ['ST']],
   ['helmet', 'st', 'Objaw hełmu (spiked helmet)', ['helm']],
@@ -72,7 +76,10 @@ const KATALOG: [string, string, string, string[]][] = [
   ['hiper', 't', 'Hiperostre T', ['T']],
   ['plaskie', 't', 'Spłaszczone T', ['T']],
   ['U', 't', 'Fale U', ['U']],
+  ['tDwuf', 't', 'Dwufazowe T (Wellens typ A)', ['T']],
   ['qtDl', 'qt', 'Wydłużony QT', ['QT']],
+  ['qtKr', 'qt', 'Skrócony QT', ['QT']],
+  ['stDlugi', 'qt', 'Długi odcinek ST przy prawidłowym T', ['QT', 'ST']],
 ];
 
 export const CECHY: Cecha[] = KATALOG.map(([id, grupa, t, tags]) => ({ id, grupa, t, k: kr(tags) }));
@@ -107,7 +114,7 @@ const MYLI: Record<string, string[]> = {
   WPW: ['LBBB', 'av1', 'szerQRS', 'q', 'prNorm'],
   qrsWaski: ['szerQRS', 'iRBBB'],
   szerQRS: ['LBBB', 'RBBB', 'WPW', 'iRBBB', 'qrsWaski'],
-  LBBB: ['RBBB', 'WPW', 'stUp', 'lvh', 'iRBBB'],
+  LBBB: ['RBBB', 'WPW', 'stUp', 'lvh', 'iRBBB', 'sgarbossa'],
   RBBB: ['LBBB', 'iRBBB', 'rvh', 'brugada'],
   iRBBB: ['RBBB', 'brugada', 'rvh', 'szerQRS'],
   LAFB: ['LPFB', 'osP', 'LBBB', 'q', 'osPosr'],
@@ -122,21 +129,28 @@ const MYLI: Record<string, string[]> = {
   rvh: ['lvh', 'RBBB', 'osL'],
   niski: ['lvh', 'alternans', 'q'],
   alternans: ['niski', 'pvc', 'lvh'],
-  q: ['stUp', 'tNeg', 'LAFB', 'lvh'],
+  q: ['stUp', 'tNeg', 'LAFB', 'lvh', 'tetniak'],
   s1q3t3: ['RBBB', 'q', 'osL'],
   fJ: ['stUp', 'brugada', 'perikard', 'U', 'wczRepol'],
   brugada: ['RBBB', 'stUp', 'iRBBB', 'perikard'],
   helmet: ['stUp', 'perikard', 'fJ'],
   wczRepol: ['stUp', 'perikard', 'fJ', 'hiper'],
-  stUp: ['stDn', 'perikard', 'hiper', 'q', 'brugada', 'wczRepol'],
-  stDn: ['stUp', 'tNeg', 'lvh', 'U'],
+  deWinter: ['stUp', 'hiper', 'stDn', 'szpicz'],
+  digoksyna: ['stDn', 'plaskie', 'qtDl'],
+  tetniak: ['stUp', 'q', 'perikard'],
+  sgarbossa: ['LBBB', 'stUp', 'stDn'],
+  tDwuf: ['tNeg', 'hiper', 'plaskie'],
+  qtKr: ['qtDl', 'szpicz'],
+  stDlugi: ['qtDl', 'U', 'plaskie'],
+  stUp: ['stDn', 'perikard', 'hiper', 'q', 'brugada', 'wczRepol', 'tetniak'],
+  stDn: ['stUp', 'tNeg', 'lvh', 'U', 'deWinter', 'digoksyna'],
   perikard: ['stUp', 'stDn', 'fJ', 'hiper', 'wczRepol'],
-  tNeg: ['stDn', 'plaskie', 'hiper', 'q'],
+  tNeg: ['stDn', 'plaskie', 'hiper', 'q', 'tDwuf'],
   szpicz: ['hiper', 'stUp', 'U', 'plaskie'],
-  hiper: ['szpicz', 'stUp', 'tNeg'],
+  hiper: ['szpicz', 'stUp', 'tNeg', 'deWinter'],
   plaskie: ['tNeg', 'szpicz', 'U'],
   U: ['plaskie', 'qtDl', 'szpicz'],
-  qtDl: ['U', 'plaskie', 'bradykardia'],
+  qtDl: ['U', 'plaskie', 'bradykardia', 'qtKr', 'stDlugi'],
 };
 
 // Ciężkie arytmie jako fałszywa odpowiedź tylko przy szerokim / szybkim rytmie – inaczej to oczywista eliminacja.
@@ -259,6 +273,31 @@ export function cechyZapisu(g: GenerateResult): CechyZapisu {
   else if (!K.qtK.length || K.qtK.includes('dl')) niepewne.add('qtDl');
 
   if (e.s1q3t3 && K.leads.tNeg.req.length >= 2) add('tNeg', K.leads.tNeg.req);
+  const przed = ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
+  if (e.deWinter) {
+    add('deWinter', K.leads.stDn.req.filter((l) => przed.includes(l)));
+    jest.delete('stDn');
+    ['stDn', 'stUp', 'hiper', 'szpicz'].forEach((x) => niepewne.add(x));
+  }
+  if (e.wellensA) {
+    add('tDwuf', ['V2', 'V3']);
+    jest.delete('tNeg');
+    niepewne.add('tNeg');
+  }
+  if (e.digoxin) {
+    add('digoksyna', K.leads.stDn.req.length ? K.leads.stDn.req : ['V5', 'V6']);
+    jest.delete('stDn');
+    ['stDn', 'plaskie'].forEach((x) => niepewne.add(x));
+  }
+  if (e.aneurysm) {
+    add('tetniak', K.leads.stUp.req);
+    jest.delete('stUp');
+    ['stUp', 'plaskie'].forEach((x) => niepewne.add(x));
+  }
+  if (e.bbb === 'L' && e.stemi && e.stemi !== 'pericarditis' && jest.has('stUp')) add('sgarbossa', K.leads.stUp.req);
+  if (K.qtK.length === 1 && K.qtK[0] === 'kr') add('qtKr');
+  else if (K.qtc != null && K.qtc < 380) niepewne.add('qtKr');
+  if (e.hipoCa) add('stDlugi');
   if (e.er) {
     add('wczRepol', ['V3', 'V4', 'V5']);
     jest.delete('stUp');

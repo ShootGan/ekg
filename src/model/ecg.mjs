@@ -114,7 +114,7 @@
       var key = kind + '|' + Math.round(rr * 25); if (cache[key]) return cache[key];
       var q = qrsComps(kind), D = q.D; q.c.forEach(function (o) { o.q = 1; });
       var c = q.c.slice(), qt = Math.max(qtFor(rr), D + 0.16), tp = qt - 0.075, td = tDir(kind, q);
-      var sec = (kind !== 'n' && kind !== 'e') || E.bbb === 'L', ta = (sec ? 0.5 : 0.33) * E.tAmp, sd = 0.046 * Math.sqrt(qt / 0.4);
+      var sec = (kind !== 'n' && kind !== 'e') || E.bbb === 'L', ta = (sec ? 0.5 : 0.33) * E.tAmp, sd = E.hipoCa ? 0.046 : 0.046 * Math.sqrt(qt / 0.4);
       if (E.tAmp >= 1.5 && !sec) { c.push(G(tp, sd * 0.62, ta, td)); }
       else { c.push(G(tp, sd, ta, td), G(tp - 0.045, 0.042, ta * 0.3, td)); }
       if (E.uAmp) c.push(G(tp + 0.165, 0.035, E.uAmp, td));
@@ -129,8 +129,13 @@
       }
       if (kind === 'n' || kind === 'e') {
         var inj = E.stemi && INJ[E.stemi];
-        if (inj) { c.push(PL(D, tp + 0.01, 0.006, 0.03, E.stAmp, inj, stShape())); if (E.hyperacute) c.push(G(tp, sd, E.stAmp * 1.6, inj)); }
+        if (inj) { c.push(PL(D, tp + 0.01, 0.006, 0.03, E.stAmp, inj, stShape())); if (E.hyperacute) c.push(G(tp, sd, E.stAmp * 1.6, inj)); if (E.bbb === 'L') c.push(PL(D, tp - 0.02, 0.006, 0.04, E.stAmp * 0.6, inj, 'wypukly'), G(tp, sd, E.stAmp * 2.2, inj)); }
         else if (E.pericarditis) c.push(PL(D, tp + 0.01, 0.006, 0.03, 0.15, INJ.pericarditis, stShape()));
+        var ANT = [0.05, 0.05, 1];
+        if (E.deWinter) c.push(PL(D, tp - 0.02, 0.006, 0.04, E.deWinter, [-0.1, -0.1, -1], 'opada'), G(tp, sd, E.deWinter * 1.8, ANT)); // de Winter: obniżony J, ST wznosi się skośnie w wysokie, symetryczne T
+        if (E.wellensA) c.push(G(tp - 0.06, 0.03, 0.12, ANT), G(tp + 0.05, 0.04, -0.34, ANT)); // Wellens A: T dwufazowe – najpierw dodatnie, potem ujemne
+        if (E.digoxin) c.push(PL(D, tp + 0.02, 0.006, 0.03, 0.24, sc(mainDir, -1), 'niecka')); // efekt digoksyny: nieckowate obniżenie ST tam, gdzie wysokie R
+        if (E.aneurysm && INJ[E.aneurysm]) c.push(PL(D, tp + 0.01, 0.006, 0.03, 0.1, INJ[E.aneurysm])); // tętniak: utrwalone uniesienie ST nad blizną
         if (E.er && !inj) c.push(PL(D, tp + 0.01, 0.006, 0.03, E.er * 0.8, [0.55, 0.45, 0.7], 'wklesly')); // niskie, wklęsłe uniesienie ST
         if (E.lvh && E.lvhStrain !== false && !inj) c.push(PL(D, tp - 0.01, 0.006, 0.04, 0.13, sc(mainDir, -1), 'strain')); // strain: ST łagodnie opada wypukłością ku górze i przechodzi w asymetrycznie ujemne T
       }

@@ -549,6 +549,13 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
       add('QRS', 'pasek', vq2.t, vq2.t + morphOf(vq2).D, `QRS ${ms(morphOf(vq2).D)} ms`, ['QRS']);
       if (K.qt != null) add('QT', 'pasek', vq3.t, vq3.t + morphOf(vq3).qt, `QT ${K.qt} ms, QTc ${K.qtc}`, ['QT']);
       if (e.wpw) add('prz', 'pasek', vq.t - 0.01, vq.t + 0.05, 'fala delta', ['delta']);
+      if (e.hipoCa) {
+        const vh = beatLead('II');
+        if (vh) {
+          const mh = morphOf(vh);
+          add('morf', 'II', vh.t + mh.D, vh.t + mh.tp - 0.06, 'długi odcinek ST', ['ST']);
+        }
+      }
       if (e.er) {
         for (const n of ['V3', 'V4', 'V5']) {
           const vj = beatLead(n);
@@ -779,6 +786,10 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
     if (e.qWave) q.push('patologiczne Q');
     if ((e.voltage ?? 1) < 0.5) q.push('niski woltaż');
     if (e.jAmp) q.push('fale J (Osborna)');
+    if (e.hipoCa) q.push('długi, płaski odcinek ST przy prawidłowym T – hipokalcemia');
+    if (e.deWinter) q.push('obniżony punkt J z wysokimi T w przedsercowych – załamki T de Wintera');
+    if (e.wellensA) q.push('dwufazowe T w V2–V3 – zespół Wellensa typ A');
+    if (e.digoxin) q.push('nieckowate obniżenie ST – efekt digoksyny');
     if (e.er) q.push('zazębienie punktu J z wklęsłym uniesieniem ST – wczesna repolaryzacja');
     const up: string[] = [], dn: string[] = [];
     for (const [n, v] of Object.entries(M.st || {})) {

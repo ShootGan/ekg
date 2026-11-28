@@ -16,6 +16,20 @@ export const WYJASNIENIA: Record<string, string> = {
     'Oś opisuje kierunek średniego wektora depolaryzacji komór. U osób otyłych, starszych i z wysoko ustawioną przeponą serce leży bardziej poziomo, więc wektor kieruje się bardziej w lewo – QRS jest dodatni w I i II, a w aVF bliski zera albo lekko ujemny. Do −30° to wariant normy, od −30° to lewogram, a blok przedniej wiązki zaczyna się poniżej −45°.',
   'os-pionowa':
     'U osób szczupłych i młodych serce wisi pionowo, więc średni wektor QRS kieruje się w dół – ok. +80–90°. QRS w I jest wtedy prawie izoelektryczny, a w aVF i II wyraźnie dodatni. To wariant normy, o ile nie ma innych cech przeciążenia prawej komory.',
+  'de-winter':
+    'Zamknięta albo krytycznie zwężona proksymalna LAD nie zawsze daje uniesienie ST. W obrazie de Wintera punkt J w V1–V6 jest obniżony, ST wznosi się skośnie w wysokie, symetryczne T, a w aVR często lekko unosi się ST. Mechanizm nie jest do końca jasny – prawdopodobnie zaburzone przewodzenie w włóknach Purkinjego podwsierdzia. Znaczenie jest takie jak STEMI: pilna reperfuzja.',
+  'wellens-a':
+    'Krytyczne zwężenie proksymalnej LAD dało przemijające niedokrwienie, które ustąpiło. Mięsień ściany przedniej repolaryzuje się nieprawidłowo, więc poza bólem T w V2–V3 jest dwufazowe: najpierw dodatnie, potem ujemne (typ A). Typ B to głęboko odwrócone T. Oba są ostrzeżeniem przed rozległym zawałem przednim w ciągu dni.',
+  'efekt-digoksyny':
+    'Digoksyna skraca potencjał czynnościowy komór i zmienia repolaryzację: ST opada łukiem w kształcie łyżki („odwrócony ptaszek”) w odprowadzeniach z wysokim R, T się spłaszcza, a QT skraca. To efekt samego leku u osoby, która go przyjmuje. Zatrucie rozpoznaje się po objawach i arytmiach, nie po tym kształcie.',
+  hipokalcemia:
+    'Mało wapnia w surowicy wydłuża fazę plateau potencjału czynnościowego komór. Na EKG wydłuża się odcinek ST, a sam załamek T zachowuje prawidłowy kształt i szerokość – stąd długi QT. To odróżnia hipokalcemię od hipokaliemii, w której QT wydłużają spłaszczone T i fale U. Częsta przyczyna to usunięcie przytarczyc przy operacji tarczycy.',
+  hiperkalcemia:
+    'Nadmiar wapnia skraca fazę plateau potencjału czynnościowego komór. Odcinek ST się skraca albo znika, T zaczyna się prawie zaraz po QRS, a QT jest krótki. Najczęstsza przyczyna w karetce to nowotwór z przerzutami do kości; objawy to wymioty, zaparcia, wielomocz i splątanie.',
+  'tetniak-pozawalowy':
+    'Po rozległym zawale przednim blizna może się uwypuklać jako tętniak lewej komory. Nad nią utrzymują się zespoły QS i uniesienie ST, często przy niskim T, przez tygodnie i lata. Obraz przypomina świeży zawał, ale nie ma dynamiki ani zmian przeciwstawnych, a stary zapis wygląda tak samo.',
+  'lbbb-sgarbossa':
+    'W bloku lewej odnogi pobudzenie komór biegnie nieprawidłowo, więc ST i T są zwykle przeciwne do QRS. Ostre niedokrwienie dokłada prąd uszkodzenia: tam, gdzie ST unosi się zgodnie z kierunkiem QRS, mamy dodatnie kryterium Sgarbossy. Tu zawał ściany bocznej unosi ST w I, aVL i V5–V6, w których QRS jest dodatni.',
   'wczesna-repolaryzacja':
     'U młodych, wytrenowanych osób część mięśnia komór repolaryzuje się wcześniej niż reszta. Na końcu QRS powstaje drobne zazębienie albo „haczyk” (punkt J), a odcinek ST jest lekko uniesiony i wklęsły, zwykle do 2 mm, najwyraźniej w V3–V5. Wysoki tonus nerwu błędnego daje do tego bradykardię i wysokie T. To wariant normy: brakuje zmian przeciwstawnych, obniżenia PR i dynamiki w kolejnych zapisach.',
   'sinus-norma':

@@ -54,6 +54,11 @@ export interface ECGConfig {
   uAmp?: number;
   jAmp?: number;
   er?: number;
+  deWinter?: number;
+  wellensA?: boolean;
+  digoxin?: boolean;
+  hipoCa?: boolean;
+  aneurysm?: Injury;
   s1q3t3?: boolean | number;
   brugada?: boolean | 1 | 2;
   helmet?: boolean | 'anterior';

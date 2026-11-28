@@ -20,9 +20,9 @@
     plaski: function () { return 1; },
     wklesly: function (u) { return (0.9 - 0.5 * Math.sin(Math.PI * u) + 0.3 * u) / 0.621; }, // „uśmiech”: zapalenie osierdzia, wczesna repolaryzacja
     wypukly: function (u) { return (0.6 + 0.7 * Math.sin(0.85 * Math.PI * u)) / 1.033; }, // kopuła: ostry zawał
-    skosGora: function (u) { return (1 - 0.85 * u) / 0.79; }, // przy obniżeniu: punkt J nisko, ST wznosi się (tachykardia, często niespecyficzne)
-    skosDol: function (u) { return (0.5 + 0.5 * u) / 0.625; }, // przy obniżeniu: ST opada coraz niżej (niedokrwienie)
-    niecka: function (u) { return Math.sqrt(u) * (1 - Math.pow(u, 6)) / 0.5; }, // nieckowate, „łyżka” – efekt digoksyny
+    opada: function (u) { return (1 - 0.85 * u) / 0.79; }, // wychylenie maleje ku T: uniesienie skośne w dół (hiperkaliemia), obniżenie skośne do góry (tachykardia, niespecyficzne)
+    narasta: function (u) { return (0.5 + 0.5 * u) / 0.625; }, // wychylenie rośnie ku T: uniesienie skośne do góry, obniżenie skośne w dół (niedokrwienie)
+    niecka: function (u) { return (0.45 + 0.75 * Math.sqrt(u)) * (1 - Math.pow(u, 5)) / 0.825; }, // nieckowate, „odwrócony ptaszek”: obniżony punkt J, ST opada łukiem i szybko wraca – efekt digoksyny
     strain: function (u) { return 0.15 + 0.85 * Math.pow(u, 1.6); } // przerost: przy J prawie zero, potem łagodny zjazd w ujemne T
   };
 

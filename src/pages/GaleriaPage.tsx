@@ -81,17 +81,23 @@ interface Kafel {
   leads: string[];
 }
 
+const ANT = { rhythm: 'sinus' as const, hr: 72, stemi: 'anterior' as const, stAmp: 0.25 };
+const SUB = { rhythm: 'sinus' as const, hr: 80, stemi: 'subendocardial' as const, stAmp: 0.3 };
+
 const UNIESIENIA: Kafel[] = [
-  { t: 'Uniesienie płaskie (poziome)', opis: 'obecny domyślny kształt zawału', cfg: { rhythm: 'sinus', hr: 72, stemi: 'anterior', stAmp: 0.25, stShape: 'plaski' }, leads: ['V2', 'V3', 'aVF'] },
-  { t: 'Uniesienie wypukłe (kopuła)', opis: 'ostry zawał', cfg: { rhythm: 'sinus', hr: 72, stemi: 'anterior', stAmp: 0.25, stShape: 'wypukly' }, leads: ['V2', 'V3', 'aVF'] },
-  { t: 'Uniesienie wklęsłe („uśmiech”)', opis: 'zapalenie osierdzia, wczesna repolaryzacja', cfg: { rhythm: 'sinus', hr: 72, stemi: 'anterior', stAmp: 0.25, stShape: 'wklesly' }, leads: ['V2', 'V3', 'aVF'] },
+  { t: 'Poziome', opis: 'zawał, zapalenie osierdzia', cfg: { ...ANT, stShape: 'plaski' }, leads: ['V2', 'V3', 'aVF'] },
+  { t: 'Wypukłe do góry (kopuła)', opis: 'typowe dla zawału (fala Pardeego)', cfg: { ...ANT, stShape: 'wypukly' }, leads: ['V2', 'V3', 'aVF'] },
+  { t: 'Wklęsłe do góry („uśmiech”)', opis: 'wczesna repolaryzacja, zapalenie osierdzia; bywa też we wczesnym zawale przednim', cfg: { ...ANT, stShape: 'wklesly' }, leads: ['V2', 'V3', 'aVF'] },
+  { t: 'Skośne do góry', opis: 'ST wznosi się od punktu J do T', cfg: { ...ANT, stShape: 'narasta' }, leads: ['V2', 'V3', 'aVF'] },
+  { t: 'Skośne w dół', opis: 'hiperkaliemia, obraz Brugadów', cfg: { ...ANT, stShape: 'opada' }, leads: ['V2', 'V3', 'aVF'] },
+  { t: 'Nagrobek', opis: 'wypukłe ST zlane z T, wyższe niż resztka R', cfg: { ...ANT, stAmp: 0.55, stShape: 'wypukly', qWave: 'anteroseptal' }, leads: ['V2', 'V3', 'aVF'] },
 ];
 
 const OBNIZENIA: Kafel[] = [
-  { t: 'Obniżenie poziome', opis: 'niedokrwienie', cfg: { rhythm: 'sinus', hr: 80, stemi: 'subendocardial', stAmp: 0.3, stShape: 'plaski' }, leads: ['V5', 'II', 'aVR'] },
-  { t: 'Obniżenie skośne w dół', opis: 'niedokrwienie (bardziej znaczące)', cfg: { rhythm: 'sinus', hr: 80, stemi: 'subendocardial', stAmp: 0.3, stShape: 'skosDol' }, leads: ['V5', 'II', 'aVR'] },
-  { t: 'Obniżenie skośne do góry', opis: 'tachykardia, zwykle niespecyficzne', cfg: { rhythm: 'sinus', hr: 80, stemi: 'subendocardial', stAmp: 0.3, stShape: 'skosGora' }, leads: ['V5', 'II', 'aVR'] },
-  { t: 'Obniżenie nieckowate', opis: 'efekt digoksyny', cfg: { rhythm: 'sinus', hr: 80, stemi: 'subendocardial', stAmp: 0.3, stShape: 'niecka' }, leads: ['V5', 'II', 'aVR'] },
+  { t: 'Obniżenie poziome', opis: 'niedokrwienie', cfg: { ...SUB, stShape: 'plaski' }, leads: ['V5', 'II', 'aVR'] },
+  { t: 'Obniżenie skośne w dół', opis: 'niedokrwienie (bardziej znaczące)', cfg: { ...SUB, stShape: 'narasta' }, leads: ['V5', 'II', 'aVR'] },
+  { t: 'Obniżenie skośne do góry', opis: 'tachykardia, zwykle niespecyficzne', cfg: { ...SUB, stShape: 'opada' }, leads: ['V5', 'II', 'aVR'] },
+  { t: 'Obniżenie nieckowate', opis: 'efekt digoksyny („odwrócony ptaszek”)', cfg: { ...SUB, stShape: 'niecka' }, leads: ['V5', 'II', 'aVR'] },
 ];
 
 const PRZEROST: Kafel[] = [

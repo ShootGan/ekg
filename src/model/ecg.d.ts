@@ -26,6 +26,7 @@ export interface ECGConfig {
   tAnt?: number;
   voltage?: number;
   stAmp?: number;
+  stShape?: 'plaski' | 'wklesly' | 'wypukly' | 'skosGora' | 'skosDol' | 'niecka';
   fAmp?: number;
   vfAmp?: number;
   avRatio?: number | null;

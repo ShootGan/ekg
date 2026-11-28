@@ -14,6 +14,17 @@
   function hsh(i, s) { var x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); } // deterministyczny „szum”: ten sam czas i odprowadzenie dają zawsze tę samą wartość
   function vn(x, s) { var i = Math.floor(x), f = x - i; return (hsh(i, s) * (1 - f) + hsh(i + 1, s) * f) * 2 - 1; }
   var TAU = 2 * Math.PI;
+  // Kształty odcinka ST (u = 0 w punkcie J, 1 przy szczycie T). Profile znormalizowane tak, że w J+60 ms (u ≈ 0,25) dają 1,
+  // więc pomiar ST i klucze się nie zmieniają, zmienia się tylko przebieg odcinka. Znak (uniesienie/obniżenie) daje rzut wektora.
+  var PROF = {
+    plaski: function () { return 1; },
+    wklesly: function (u) { return (0.9 - 0.5 * Math.sin(Math.PI * u) + 0.3 * u) / 0.621; }, // „uśmiech”: zapalenie osierdzia, wczesna repolaryzacja
+    wypukly: function (u) { return (0.6 + 0.7 * Math.sin(0.85 * Math.PI * u)) / 1.033; }, // kopuła: ostry zawał
+    skosGora: function (u) { return (1 - 0.85 * u) / 0.79; }, // przy obniżeniu: punkt J nisko, ST wznosi się (tachykardia, często niespecyficzne)
+    skosDol: function (u) { return (0.5 + 0.5 * u) / 0.625; }, // przy obniżeniu: ST opada coraz niżej (niedokrwienie)
+    niecka: function (u) { return Math.sqrt(u) * (1 - Math.pow(u, 6)) / 0.5; }, // nieckowate, „łyżka” – efekt digoksyny
+    strain: function (u) { return 0.15 + 0.85 * Math.pow(u, 1.6); } // przerost: przy J prawie zero, potem łagodny zjazd w ujemne T
+  };
 
   var NAMES = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
   // Kończynowe: wektory jednostkowe (I, II, III), wzmocnione ×√3/2 – wtedy III = II − I i aVF = (II+III)/2 dokładnie.
@@ -49,7 +60,13 @@
 
     // ---------- morfologia ----------
     function G(t, s, a, d) { return { t: t, s: s, a: a, d: norm(d) }; }
-    function PL(t0, t1, r, f, a, d) { return { pl: 1, t0: t0, t1: t1, r: r, f: f, a: a, d: norm(d) }; }
+    function PL(t0, t1, r, f, a, d, prof) { return { pl: 1, t0: t0, t1: t1, r: r, f: f, a: a, d: norm(d), prof: prof || null }; }
+    function stShape() {
+      if (E.stShape) return E.stShape;
+      if (E.stemi === 'pericarditis' || E.pericarditis) return 'wklesly';
+      if (['anterior', 'anteroseptal', 'anterolateral'].indexOf(E.stemi) >= 0 && !E.hyperacute) return 'wypukly';
+      return 'plaski';
+    }
     function qtFor(rr) { if (E.qt) return E.qt / 1000; return clamp(E.qtc / 1000 * Math.sqrt(clamp(rr, 0.3, 3)), 0.24, 0.7); }
     function pComps(kind) {
       var a = 0.1 * E.pAmp;
@@ -111,8 +128,9 @@
       }
       if (kind === 'n' || kind === 'e') {
         var inj = E.stemi && INJ[E.stemi];
-        if (inj) { c.push(PL(D, tp + 0.01, 0.006, 0.03, E.stAmp, inj)); if (E.hyperacute) c.push(G(tp, sd, E.stAmp * 1.6, inj)); }
-        else if (E.pericarditis) c.push(PL(D, tp + 0.01, 0.006, 0.03, 0.15, INJ.pericarditis));
+        if (inj) { c.push(PL(D, tp + 0.01, 0.006, 0.03, E.stAmp, inj, stShape())); if (E.hyperacute) c.push(G(tp, sd, E.stAmp * 1.6, inj)); }
+        else if (E.pericarditis) c.push(PL(D, tp + 0.01, 0.006, 0.03, 0.15, INJ.pericarditis, stShape()));
+        if (E.lvh && E.lvhStrain !== false && !inj) c.push(PL(D, tp - 0.01, 0.006, 0.04, 0.13, sc(mainDir, -1), 'strain')); // strain: ST łagodnie opada wypukłością ku górze i przechodzi w asymetrycznie ujemne T
       }
       var m = { c: c, D: D, main: q.main, qt: qt, tp: tp, rOff: 0, P: {}, L: {} };
       // czas szczytu R w odprowadzeniu II (do synchronizacji i znaczników R)
@@ -126,7 +144,7 @@
       for (var i = 0; i < c.length; i++) {
         var o = c[i], a = proj(o, lead);
         if (qk !== undefined && o.q) a *= qk;
-        if (o.pl) { if (d > o.t0 - 0.05 && d < o.t1 + 0.2) v += a * sig((d - o.t0) / o.r) * (1 - sig((d - o.t1) / o.f)); }
+        if (o.pl) { if (d > o.t0 - 0.05 && d < o.t1 + 0.2) v += a * sig((d - o.t0) / o.r) * (1 - sig((d - o.t1) / o.f)) * (o.prof ? PROF[o.prof](clamp((d - o.t0) / (o.t1 - o.t0), 0, 1)) : 1); }
         else { var x = d - o.t; if (x > -4 * o.s && x < 4 * o.s) v += a * Math.exp(-x * x / (2 * o.s * o.s)); }
       }
       return v;

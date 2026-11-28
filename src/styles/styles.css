@@ -920,3 +920,51 @@ body {
     padding: 12px 28px;
   }
 }
+
+/* ---------- GALERIA (strona robocza) ------------------------------------- */
+
+.gal h1 {
+  margin: 0 0 4px;
+}
+
+.gal-sec {
+  margin-top: 32px;
+}
+
+.gal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.gal-tile {
+  margin: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  overflow-x: auto;
+}
+
+.gal-canvas {
+  display: block;
+  border-radius: 6px;
+}
+
+.gal-tile figcaption {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.gal-tile figcaption span {
+  color: var(--ink-2);
+}
+
+.gal-filtr {
+  margin-top: 8px;
+  width: min(420px, 100%);
+}

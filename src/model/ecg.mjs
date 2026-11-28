@@ -100,7 +100,7 @@
         var Dn = (E.bbb ? Math.min(E.qrs, 110) : E.qrs) / 1000, lvh = E.lvh ? 1.9 : 1, off = E.wpw ? 0.035 : 0;
         D = Math.max(E.qrs / 1000, Dn) + off; main = mainDir;
         if (E.wpw) c.push(G(0.03, 0.022, 0.3 * V, main), G(0.05, 0.02, 0.25 * V, main)); // delta: wolno narastająca preekscytacja bez wektora przegrody
-        c.push(G(off + 0.17 * Dn, 0.1 * Dn, (E.wpw ? 0 : 0.22) * V, [-0.55, 0.25, 0.8]), G(off + 0.46 * Dn, 0.155 * Dn, 1.25 * V * lvh, main), G(off + 0.7 * Dn, 0.14 * Dn, 0.3 * V, [-0.35, -0.55, -0.75]));
+        c.push(G(off + 0.13 * Dn, 0.075 * Dn, (E.wpw ? 0 : 0.3) * V, [-0.6, 0.2, 0.78]), G(off + 0.46 * Dn, 0.155 * Dn, 1.25 * V * lvh, main), G(off + 0.7 * Dn, 0.14 * Dn, 0.3 * V, [-0.35, -0.55, -0.75]));
         if (E.s1q3t3) { var sk = E.s1q3t3 === true ? 1 : E.s1q3t3; // s1q3t3: true albo 0–1 (subtelny); wczesny wektor w górę-lewo = q w III, późny w prawo = S w I
           c.push(G(off + 0.13 * Dn, 0.08 * Dn, 0.5 * V * sk, [0.6, -0.65, 0.45]), G(off + 0.88 * Dn, 0.1 * Dn, 0.4 * V * sk, [-0.85, -0.25, 0.25])); } // ostre przeciążenie PK: wczesny wektor w górę-lewo = r w I, q w III
         if (E.rvh) c.push(G(off + 0.22 * Dn, 0.1 * Dn, 0.3 * V, [0.8, 0.3, 0.1])); // wczesne r w V5–V6 (rS zamiast QS)
@@ -139,7 +139,7 @@
       }
       if (kind === 'n' || kind === 'e') {
         var inj = E.stemi && INJ[E.stemi];
-        if (inj) { c.push(PL(D, tp + 0.01, 0.006, 0.03, E.stAmp, inj, stShape())); if (E.hyperacute) c.push(G(tp, sd, E.stAmp * 1.6, inj)); if (E.bbb === 'L') c.push(PL(D, tp - 0.02, 0.006, 0.04, E.stAmp * 0.6, inj, 'wypukly'), G(tp, sd, E.stAmp * 2.2, inj)); }
+        if (inj) { c.push(PL(D, tp + 0.01, 0.006, 0.03, E.stAmp, inj, stShape())); if (stShape() === 'wypukly' && E.bbb !== 'L') c.push(G(D + (tp - D) * 0.6, (tp - D) * 0.3, E.stAmp * 0.6, inj)); if (E.hyperacute) c.push(G(tp, sd, E.stAmp * 1.6, inj)); if (E.bbb === 'L') c.push(PL(D, tp - 0.02, 0.006, 0.04, E.stAmp * 0.6, inj, 'wypukly'), G(tp, sd, E.stAmp * 2.2, inj)); }
         else if (E.pericarditis) c.push(PL(D, tp + 0.01, 0.006, 0.03, 0.15, INJ.pericarditis, stShape()));
         var ANT = [0.05, 0.05, 1];
         if (E.deWinter) c.push(PL(D, tp - 0.02, 0.006, 0.04, E.deWinter, [-0.1, -0.1, -1], 'opada'), G(tp, sd, E.deWinter * 1.8, ANT)); // de Winter: obniżony J, ST wznosi się skośnie w wysokie, symetryczne T

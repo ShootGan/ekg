@@ -5,7 +5,10 @@ import { mulberry32 } from '../lib/rng';
 import { generateCase } from '../lib/generate';
 import { PRZYPADKI } from '../data/przypadki';
 
-const MM = 5;
+const MM = (() => {
+  const m = Number(new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('mm'));
+  return m >= 3 && m <= 12 ? m : 5;
+})();
 const ROW_MM = 26;
 const SEC = 3;
 
@@ -100,6 +103,12 @@ const OBNIZENIA: Kafel[] = [
   { t: 'Obniżenie nieckowate', opis: 'efekt digoksyny („odwrócony ptaszek”)', cfg: { ...SUB, stShape: 'niecka' }, leads: ['V5', 'II', 'aVR'] },
 ];
 
+const WZORCE: Kafel[] = [
+  { t: 'Wczesna repolaryzacja', opis: 'zazębienie J, niskie wklęsłe ST, wysokie T', cfg: { rhythm: 'sinus', hr: 55, er: 0.1, tAmp: 1.3, axis: 70 }, leads: ['V3', 'V4', 'V5'] },
+  { t: 'Zapalenie osierdzia', opis: 'rozlane wklęsłe uniesienie, obniżenie PR', cfg: { rhythm: 'sinus', hr: 100, stemi: 'pericarditis' }, leads: ['II', 'V4', 'aVR'] },
+  { t: 'STEMI przedni', opis: 'wypukłe uniesienie, zmiany przeciwstawne', cfg: { rhythm: 'sinus', hr: 90, stemi: 'anteroseptal', stAmp: 0.3 }, leads: ['V2', 'V3', 'III'] },
+];
+
 const PRZEROST: Kafel[] = [
   { t: 'Przerost LK ze strain', opis: 'ST opada wypukłością ku górze w ujemne T', cfg: { rhythm: 'sinus', hr: 70, lvh: true, axis: 50 }, leads: ['V5', 'V6', 'V1'] },
   { t: 'Przerost LK bez strain', opis: 'dla porównania', cfg: { rhythm: 'sinus', hr: 70, lvh: true, lvhStrain: false, axis: 50 }, leads: ['V5', 'V6', 'V1'] },
@@ -141,6 +150,7 @@ export function GaleriaPage() {
       <p className="muted">Strona robocza do oceny wyglądu zapisów. 25 mm/s, 10 mm/mV, 3 sekundy.</p>
       <Sekcja t="Kształty uniesienia ST" kafle={UNIESIENIA} />
       <Sekcja t="Kształty obniżenia ST" kafle={OBNIZENIA} />
+      <Sekcja t="Uniesienia ST w praktyce" kafle={WZORCE} />
       <Sekcja t="Przerost lewej komory" kafle={PRZEROST} />
       <section className="gal-sec">
         <h2>Przypadki z banku ({widoczne.length})</h2>

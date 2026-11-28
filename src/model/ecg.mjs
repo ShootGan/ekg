@@ -98,6 +98,7 @@
         if (E.bbb === 'R') c.push(G(off + Dn + 0.03, 0.022, 0.6 * V, [-0.75, 0.05, 0.65]));
         if (E.bbb === 'iR') c.push(G(off + Dn - 0.005, 0.014, 0.4 * V, [-0.75, 0.05, 0.65])); // niepełny RBBB: małe r' w V1, QRS <120 ms
         if (E.jAmp) c.push(G(D * 0.96, 0.016, E.jAmp, main));
+        if (E.er) c.push(G(off + 0.8 * Dn, 0.008, E.er * 2.2, [0.55, 0.45, 0.7]), G(off + 0.97 * Dn, 0.012, E.er * 0.9, [0.55, 0.45, 0.7])); // wczesna repolaryzacja: drobne zazębienie na zejściu R (punkt J), najlepiej w V3–V5
       }
       return { c: c, D: D, main: main };
     }
@@ -130,6 +131,7 @@
         var inj = E.stemi && INJ[E.stemi];
         if (inj) { c.push(PL(D, tp + 0.01, 0.006, 0.03, E.stAmp, inj, stShape())); if (E.hyperacute) c.push(G(tp, sd, E.stAmp * 1.6, inj)); }
         else if (E.pericarditis) c.push(PL(D, tp + 0.01, 0.006, 0.03, 0.15, INJ.pericarditis, stShape()));
+        if (E.er && !inj) c.push(PL(D, tp + 0.01, 0.006, 0.03, E.er * 0.8, [0.55, 0.45, 0.7], 'wklesly')); // niskie, wklęsłe uniesienie ST
         if (E.lvh && E.lvhStrain !== false && !inj) c.push(PL(D, tp - 0.01, 0.006, 0.04, 0.13, sc(mainDir, -1), 'strain')); // strain: ST łagodnie opada wypukłością ku górze i przechodzi w asymetrycznie ujemne T
       }
       var m = { c: c, D: D, main: q.main, qt: qt, tp: tp, rOff: 0, P: {}, L: {} };

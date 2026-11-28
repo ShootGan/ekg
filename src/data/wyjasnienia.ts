@@ -16,6 +16,8 @@ export const WYJASNIENIA: Record<string, string> = {
     'Oś opisuje kierunek średniego wektora depolaryzacji komór. U osób otyłych, starszych i z wysoko ustawioną przeponą serce leży bardziej poziomo, więc wektor kieruje się bardziej w lewo – QRS jest dodatni w I i II, a w aVF bliski zera albo lekko ujemny. Do −30° to wariant normy, od −30° to lewogram, a blok przedniej wiązki zaczyna się poniżej −45°.',
   'os-pionowa':
     'U osób szczupłych i młodych serce wisi pionowo, więc średni wektor QRS kieruje się w dół – ok. +80–90°. QRS w I jest wtedy prawie izoelektryczny, a w aVF i II wyraźnie dodatni. To wariant normy, o ile nie ma innych cech przeciążenia prawej komory.',
+  'wczesna-repolaryzacja':
+    'U młodych, wytrenowanych osób część mięśnia komór repolaryzuje się wcześniej niż reszta. Na końcu QRS powstaje drobne zazębienie albo „haczyk” (punkt J), a odcinek ST jest lekko uniesiony i wklęsły, zwykle do 2 mm, najwyraźniej w V3–V5. Wysoki tonus nerwu błędnego daje do tego bradykardię i wysokie T. To wariant normy: brakuje zmian przeciwstawnych, obniżenia PR i dynamiki w kolejnych zapisach.',
   'sinus-norma':
     'Węzeł zatokowy pobudza przedsionki od prawej góry w dół i w lewo – P dodatni w I, II, aVF i ujemny w aVR. Po fizjologicznym opóźnieniu w węźle AV (PR 120–200 ms) pobudzenie biegnie przez Hisa i obie odnogi, więc komory aktywują się niemal jednocześnie i QRS jest wąski. Repolaryzacja idzie od nasierdzia do wsierdzia, dlatego T ma ten sam kierunek co QRS.',
   'bradykardia-zatokowa':

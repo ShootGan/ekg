@@ -56,6 +56,7 @@ export const JAK: Record<string, string> = {
   q: 'Q szerokie na 30 ms i głębokie na 1 mm (w V2–V3 każde Q od 20 ms albo QS), w dwóch sąsiednich odprowadzeniach. Samo Q w III, aVR i QS w V1 bywa prawidłowe.',
   s1q3t3: 'Głęboki S w I, załamek Q i ujemne T w III.',
   fJ: 'Garb na przejściu QRS w ST (w punkcie J), najlepiej widoczny w V3–V6.',
+  wczRepol: 'Drobne zazębienie albo „haczyk” na końcu QRS (punkt J), najczęściej w V3–V5, z niewielkim – zwykle do 2 mm – wklęsłym uniesieniem ST i wysokim T. Bez zmian przeciwstawnych i bez obniżenia PR. Typowo u młodych, zdrowych osób.',
   brugada: 'Łukowate uniesienie ST o co najmniej 2 mm w V1–V2, przechodzące w ujemne T.',
   helmet: 'QRS zlewa się z uniesionym ST w jeden trójkątny kształt, punkt J jest zatarty. Spotykany w ciężkim stanie ogólnym, nie jest swoisty dla zawału.',
   stUp: 'Punkt J co najmniej 1 mm nad linią izoelektryczną w dwóch sąsiednich odprowadzeniach. W V2–V3 próg to 2 mm u mężczyzn od 40 r.ż., 2,5 mm u młodszych i 1,5 mm u kobiet.',

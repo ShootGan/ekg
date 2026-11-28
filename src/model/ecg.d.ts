@@ -53,6 +53,7 @@ export interface ECGConfig {
   tAxis?: number;
   uAmp?: number;
   jAmp?: number;
+  er?: number;
   s1q3t3?: boolean | number;
   brugada?: boolean | 1 | 2;
   helmet?: boolean | 'anterior';

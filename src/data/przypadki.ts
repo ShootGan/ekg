@@ -93,6 +93,14 @@ const BAZA: Case[] = [
     pulapki: ['odprowadzenie, w którym QRS jest izoelektryczne, jest prostopadłe do osi – tu I, więc oś ≈ +90°'],
     postepowanie: 'Bez działań.' },
 
+  { id: 'wczesna-repolaryzacja', poziom: 2, kat: 'inne', wiek: [18, 35], plec: 'M',
+    ecg: { rhythm: 'sinus', hr: 52, er: 0.1, tAmp: 1.3, axis: 70 },
+    kontekst: 'Badanie przed zawodami, kolarz amator, bez dolegliwości. Kłucie w klatce przy głębokim wdechu po treningu.',
+    rozpoznanie: 'Wczesna repolaryzacja (wariant normy): zazębienie punktu J i niskie, wklęsłe uniesienie ST w V3–V5, bradykardia zatokowa',
+    elementy: ['bradykardia zatokowa', 'drobne zazębienie / „haczyk” w punkcie J w V3–V5', 'niskie (do 2 mm), wklęsłe uniesienie ST w V3–V5', 'bez zmian przeciwstawnych i bez obniżenia PR', 'wniosek: wariant normy u młodego, wytrenowanego mężczyzny'],
+    pulapki: ['wczesna repolaryzacja vs STEMI: STEMI ma zmiany przeciwstawne i zwykle wypukłe ST', 'wczesna repolaryzacja vs zapalenie osierdzia: w zapaleniu uniesienie jest rozlane i z obniżeniem PR', 'przy bólu typowym dla zawału – porównaj ze starym EKG i powtarzaj zapis'],
+    postepowanie: 'Bez działań przy braku objawów. Przy bólu w klatce porównać ze starym EKG i powtórzyć zapis.' },
+
   // ---------- poziom 1 ----------
   { id: 'sinus-norma', poziom: 1, kat: 'rytm', wiek: [20, 45], plec: null,
     ecg: { rhythm: 'sinus', hr: 72 },

@@ -549,6 +549,12 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
       add('QRS', 'pasek', vq2.t, vq2.t + morphOf(vq2).D, `QRS ${ms(morphOf(vq2).D)} ms`, ['QRS']);
       if (K.qt != null) add('QT', 'pasek', vq3.t, vq3.t + morphOf(vq3).qt, `QT ${K.qt} ms, QTc ${K.qtc}`, ['QT']);
       if (e.wpw) add('prz', 'pasek', vq.t - 0.01, vq.t + 0.05, 'fala delta', ['delta']);
+      if (e.er) {
+        for (const n of ['V3', 'V4', 'V5']) {
+          const vj = beatLead(n);
+          if (vj) add('morf', n, vj.t + morphOf(vj).D - 0.025, vj.t + morphOf(vj).D + 0.03, 'zazębienie J', ['J']);
+        }
+      }
       if (e.jAmp) {
         add('morf', 'pasek', vq.t + m.D - 0.03, vq.t + m.D + 0.04, 'fala J', ['J']);
         for (const n of ['III', 'aVF', 'V3', 'V4', 'V5', 'V6']) {
@@ -773,6 +779,7 @@ export function generateCase(opts: GenerateOpts): GenerateResult {
     if (e.qWave) q.push('patologiczne Q');
     if ((e.voltage ?? 1) < 0.5) q.push('niski woltaż');
     if (e.jAmp) q.push('fale J (Osborna)');
+    if (e.er) q.push('zazębienie punktu J z wklęsłym uniesieniem ST – wczesna repolaryzacja');
     const up: string[] = [], dn: string[] = [];
     for (const [n, v] of Object.entries(M.st || {})) {
       if (v >= (n === 'V2' || n === 'V3' ? 0.2 : 0.1)) up.push(n);

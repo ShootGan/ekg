@@ -61,6 +61,7 @@ const KATALOG: [string, string, string, string[]][] = [
   ['q', 'morf', 'Patologiczne załamki Q / zespoły QS', ['Q']],
   ['s1q3t3', 'morf', 'Obraz S1Q3T3', ['s1q3t3']],
   ['fJ', 'st', 'Fale J (Osborna)', ['J']],
+  ['wczRepol', 'st', 'Wczesna repolaryzacja (zazębienie J, wklęsłe ST)', ['J', 'ST']],
   ['brugada', 'st', 'Obraz Brugadów (V1–V2)', ['ST']],
   ['helmet', 'st', 'Objaw hełmu (spiked helmet)', ['helm']],
   ['stUp', 'st', 'Uniesienie odcinka ST', ['ST']],
@@ -123,12 +124,13 @@ const MYLI: Record<string, string[]> = {
   alternans: ['niski', 'pvc', 'lvh'],
   q: ['stUp', 'tNeg', 'LAFB', 'lvh'],
   s1q3t3: ['RBBB', 'q', 'osL'],
-  fJ: ['stUp', 'brugada', 'perikard', 'U'],
+  fJ: ['stUp', 'brugada', 'perikard', 'U', 'wczRepol'],
   brugada: ['RBBB', 'stUp', 'iRBBB', 'perikard'],
   helmet: ['stUp', 'perikard', 'fJ'],
-  stUp: ['stDn', 'perikard', 'hiper', 'q', 'brugada'],
+  wczRepol: ['stUp', 'perikard', 'fJ', 'hiper'],
+  stUp: ['stDn', 'perikard', 'hiper', 'q', 'brugada', 'wczRepol'],
   stDn: ['stUp', 'tNeg', 'lvh', 'U'],
-  perikard: ['stUp', 'stDn', 'fJ', 'hiper'],
+  perikard: ['stUp', 'stDn', 'fJ', 'hiper', 'wczRepol'],
   tNeg: ['stDn', 'plaskie', 'hiper', 'q'],
   szpicz: ['hiper', 'stUp', 'U', 'plaskie'],
   hiper: ['szpicz', 'stUp', 'tNeg'],
@@ -257,6 +259,11 @@ export function cechyZapisu(g: GenerateResult): CechyZapisu {
   else if (!K.qtK.length || K.qtK.includes('dl')) niepewne.add('qtDl');
 
   if (e.s1q3t3 && K.leads.tNeg.req.length >= 2) add('tNeg', K.leads.tNeg.req);
+  if (e.er) {
+    add('wczRepol', ['V3', 'V4', 'V5']);
+    jest.delete('stUp');
+    ['stUp', 'szpicz', 'hiper', 'fJ'].forEach((x) => niepewne.add(x));
+  }
   if (!wide && K.leads.stUp.req.length === 1 && K.leads.stUp.req[0] === 'aVR' && K.leads.stDn.req.length >= 4) add('stUp', ['aVR']);
   if (ry === 'asystolia' && jest.has('av3')) {
     jest.delete('av3');
